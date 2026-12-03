@@ -186,11 +186,16 @@ function escapeHtml(value) {
 }
 
 /**
- * Récapitulatif d'inscription (PDF) envoyé uniquement à l'étudiant.
- * Ne pas brancher ici d'emails équipe sans confirmation explicite des destinataires.
+ * Récapitulatif d'inscription (PDF) → étudiant (+ équipe en BCC).
+ * Liste équipe : getInscriptionPdfTeamEmails() / INSCRIPTION_PDF_TEAM_EMAILS.
  */
 export async function sendInscriptionSummaryEmail(summary, pdfBuffer) {
   if (!summary?.email || !pdfBuffer) return false;
+
+  const { getInscriptionPdfTeamEmails } = await import("./inscription-recipients");
+  const teamEmails = getInscriptionPdfTeamEmails().filter(
+    (addr) => addr.toLowerCase() !== String(summary.email).toLowerCase()
+  );
 
   const safeFirst = escapeHtml(summary.firstName);
   const safeLast = escapeHtml(summary.lastName);
@@ -209,6 +214,7 @@ export async function sendInscriptionSummaryEmail(summary, pdfBuffer) {
   const mailOptions = {
     from: getFromAddress(),
     to: summary.email,
+    ...(teamEmails.length ? { bcc: teamEmails.join(", ") } : {}),
     subject: `Récapitulatif d'inscription — montant à régler à la caisse`,
     html: `
       <div style="font-family: Arial, sans-serif; color: #003366; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
