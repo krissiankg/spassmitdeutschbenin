@@ -283,7 +283,7 @@ export async function POST(req) {
       pdfEmailed: false,
     };
 
-    // PDF récapitulatif → étudiant uniquement (pas d'emails équipe inventés ici).
+    // PDF récapitulatif → étudiant (To) + équipe en BCC via getInscriptionPdfTeamEmails().
     // Await SMTP pour que pdfEmailed reflète le résultat réel.
     if (email) {
       try {
@@ -291,7 +291,7 @@ export async function POST(req) {
         const pdfSent = await sendInscriptionSummaryEmail(summary, pdfBuffer);
         summary.pdfEmailed = !!pdfSent;
       } catch (e) {
-        console.error("Erreur génération/envoi PDF récapitulatif étudiant:", e);
+        console.error("Erreur génération/envoi PDF récapitulatif inscription:", e);
         summary.pdfEmailed = false;
       }
     }
@@ -309,7 +309,7 @@ export async function POST(req) {
       console.error("Erreur création notification dashboard admin:", e);
     }
 
-    // Notification par Email aux admins (destinataires existants — pas de nouveaux emails équipe pour le PDF)
+    // Notification email admins (flux existant, distinct du BCC équipe du PDF)
     try {
       const { sendAdminNotificationEmail } = await import("@/lib/email");
       await sendAdminNotificationEmail(
