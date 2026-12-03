@@ -102,7 +102,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
         (c) => !standards.includes(c) && !specials.includes(c)
       );
     } else {
-      // Complet = modules standard uniquement ; retire Nur Schreiben / options spéciales
+      // Complet = modules standard uniquement ; retire NUR SCHREIBEN / options spéciales
       next = selectedModules.filter((c) => {
         const p = pricings.find((x) => x.code === c);
         return !(p?.level === lvl && p.category === "MODULE");
@@ -123,7 +123,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     if (selectedModules.includes(code)) {
       next = selectedModules.filter((x) => x !== code);
     } else if (isSpecial) {
-      // Nur Schreiben : exclusif des autres modules du même niveau
+      // NUR SCHREIBEN : exclusif des autres modules du même niveau
       next = selectedModules.filter((c) => {
         const p = pricings.find((x) => x.code === c);
         return !(p?.level === lvl && p.category === "MODULE");
@@ -452,7 +452,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               <div>
                 <h4 className="text-sm font-bold text-[#003366] mb-1">Épreuves au choix</h4>
                 <p className="text-xs text-gray-500 mb-3">
-                  Sélectionnez uniquement les épreuves souhaitées (alternative à l&apos;examen complet). Pour B1, « Nur Schreiben » est une option séparée (hors examen complet).
+                  Sélectionnez uniquement les épreuves souhaitées (alternative à l&apos;examen complet). Pour B1, « NUR SCHREIBEN » est une option séparée (hors examen complet).
                 </p>
               </div>
               {levelPricings.map((lvlRow) => {
