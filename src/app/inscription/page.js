@@ -6,15 +6,18 @@ import { ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslations } from "@/hooks/useTranslations";
 
-export default function RegisterChoicePage() {
+export default function InscriptionChoicePage() {
   const { t } = useTranslations();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/form-settings")
-      .then(r => r.json())
-      .then(d => { setSettings(d.settings); setLoading(false); })
+      .then((r) => r.json())
+      .then((d) => {
+        setSettings(d.settings);
+        setLoading(false);
+      })
       .catch(() => setLoading(false));
   }, []);
 
@@ -49,7 +52,7 @@ export default function RegisterChoicePage() {
   const forms = [
     {
       type: "simple",
-      href: "/register/simple",
+      href: "/inscription/simple",
       active: simpleActive,
       icon: "📚",
       badge: t("register.simple.badge"),
@@ -66,7 +69,7 @@ export default function RegisterChoicePage() {
     },
     {
       type: "osd",
-      href: "/register/osd",
+      href: "/inscription/osd",
       active: osdActive,
       icon: "🎓",
       badge: t("register.osd.badge"),
@@ -86,25 +89,14 @@ export default function RegisterChoicePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-100 py-12 px-4">
       <div className="max-w-4xl mx-auto">
-
-        {/* Header */}
-        <motion.div
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="text-center mb-12"
-        >
+        <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-center mb-12">
           <Link href="/">
             <Image src="/logo.png" alt="Spass mit Deutsch Benin" width={80} height={80} className="h-20 mx-auto object-contain mb-6 hover:scale-105 transition-transform" />
           </Link>
-          <h1 className="text-4xl font-extrabold text-[#003366] tracking-tight mb-3">
-            {t("register.portalTitle")}
-          </h1>
-          <p className="text-gray-500 text-lg max-w-xl mx-auto">
-            {t("register.portalSubtitle")}
-          </p>
+          <h1 className="text-4xl font-extrabold text-[#003366] tracking-tight mb-3">{t("register.portalTitle")}</h1>
+          <p className="text-gray-500 text-lg max-w-xl mx-auto">{t("register.portalSubtitle")}</p>
         </motion.div>
 
-        {/* Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {forms.map((form, idx) => (
             <motion.div
@@ -118,7 +110,6 @@ export default function RegisterChoicePage() {
                   : "border-gray-200 bg-gray-50 cursor-not-allowed opacity-60 grayscale"
               }`}
             >
-              {/* Désactivé overlay */}
               {!form.active && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gray-100/80 backdrop-blur-sm rounded-3xl">
                   <span className="text-4xl mb-3">🔒</span>
@@ -127,11 +118,8 @@ export default function RegisterChoicePage() {
               )}
 
               <div className="p-8">
-                {/* Badge */}
                 <div className="flex items-center justify-between mb-6">
-                  <span className={`text-xs font-bold px-3 py-1 rounded-full ${form.badgeColor}`}>
-                    {form.badge}
-                  </span>
+                  <span className={`text-xs font-bold px-3 py-1 rounded-full ${form.badgeColor}`}>{form.badge}</span>
                   {form.active && (
                     <span className="text-xs text-green-600 font-bold flex items-center gap-1">
                       <span className="w-2 h-2 bg-green-500 rounded-full inline-block animate-pulse" />
@@ -140,7 +128,6 @@ export default function RegisterChoicePage() {
                   )}
                 </div>
 
-                {/* Icon + Title */}
                 <div className="mb-4">
                   <span className="text-5xl">{form.icon}</span>
                   <h2 className="text-2xl font-extrabold mt-3" style={{ color: form.active ? form.color : "#9ca3af" }}>
@@ -149,20 +136,25 @@ export default function RegisterChoicePage() {
                   <p className="text-sm text-gray-400 font-medium mt-1">{form.subtitle}</p>
                 </div>
 
-                {/* Description */}
                 <p className="text-gray-600 text-sm leading-relaxed mb-6">{form.description}</p>
 
-                {/* Features */}
                 <ul className="space-y-2 mb-8">
                   {form.features.map((f, i) => (
                     <li key={i} className="flex items-center gap-2 text-sm text-gray-600">
-                      <span className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: form.active ? form.color + '20' : '#f3f4f6', color: form.active ? form.color : '#9ca3af' }}>✓</span>
+                      <span
+                        className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold"
+                        style={{
+                          backgroundColor: form.active ? form.color + "20" : "#f3f4f6",
+                          color: form.active ? form.color : "#9ca3af",
+                        }}
+                      >
+                        ✓
+                      </span>
                       {f}
                     </li>
                   ))}
                 </ul>
 
-                {/* CTA */}
                 {form.active ? (
                   <Link
                     href={form.href}
@@ -181,27 +173,20 @@ export default function RegisterChoicePage() {
           ))}
         </div>
 
-        {/* Bouton de connexion */}
-        <motion.div 
+        <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.4 }}
           className="mt-10 text-center"
         >
-          <Link 
-            href="/connexion" 
+          <Link
+            href="/connexion"
             className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-white border-2 border-gray-100 text-[#003366] font-bold shadow-sm hover:shadow-lg hover:-translate-y-1 hover:border-blue-100 transition-all group"
           >
-            {t("register.alreadyAccount")} <span className="group-hover:text-[#D4AF37] transition-colors">{t("register.loginLink")}</span>
+            {t("register.alreadyAccount")}{" "}
+            <span className="group-hover:text-[#D4AF37] transition-colors">{t("register.loginLink")}</span>
           </Link>
         </motion.div>
-
-        <p className="text-center text-xs text-gray-400 mt-10 uppercase tracking-widest">
-          SMD v1 produit par{" "}
-          <a href="https://offre.guelichweb.online/" target="_blank" rel="noopener noreferrer" className="text-[#003366] hover:underline">
-            Guelichweb
-          </a>
-        </p>
       </div>
     </div>
   );

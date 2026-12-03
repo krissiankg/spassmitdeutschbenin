@@ -211,7 +211,7 @@ export default function StudentDashboardPage() {
             <div className="space-y-4">
               <button
                 disabled={!osdActive}
-                onClick={() => router.push('/register/osd')}
+                onClick={() => router.push('/inscription/osd')}
                 className={`w-full py-5 font-black rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 group
                   ${osdActive
                     ? "bg-[#D4AF37] text-[#003366] shadow-yellow-900/20 hover:scale-[1.02] active:scale-[0.98]"

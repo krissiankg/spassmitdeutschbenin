@@ -50,7 +50,7 @@ export default function ConnexionChoicePage() {
         {/* Navigation */}
         <div className="flex justify-between items-center mb-12">
           <Link 
-            href="/register" 
+            href="/inscription" 
             className="flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-[#003366] transition-colors group"
           >
             <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />

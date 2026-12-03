@@ -251,7 +251,7 @@ export default function LmsLoginPage() {
           <p className="text-sm text-gray-500">
             {t("register.noAccount")}{" "}
             <Link
-              href="/register"
+              href="/inscription"
               className="text-[#003366] font-bold hover:underline"
             >
               {t("register.registerNow")}

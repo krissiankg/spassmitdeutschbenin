@@ -47,9 +47,35 @@ export async function POST(req) {
       return NextResponse.json({ error: "Champs obligatoires manquants" }, { status: 400 });
     }
 
+    if (formType !== "SIMPLE" && formType !== "OSD") {
+      return NextResponse.json({ error: "Type de formulaire invalide" }, { status: 400 });
+    }
+
+    const formSettings = await prisma.formSettings.findUnique({ where: { id: "global" } });
+    if (formSettings && !formSettings.isOpen) {
+      return NextResponse.json({ error: "Les inscriptions sont fermées" }, { status: 403 });
+    }
+    if (formType === "OSD" && formSettings && formSettings.osdFormActive === false) {
+      return NextResponse.json({ error: "Le formulaire ÖSD est désactivé" }, { status: 403 });
+    }
+    if (formType === "SIMPLE" && formSettings && formSettings.simpleFormActive === false) {
+      return NextResponse.json({ error: "Le formulaire cours est désactivé" }, { status: 403 });
+    }
+
     const sessionExists = await prisma.session.findUnique({ where: { id: sessionId } });
     if (!sessionExists) {
         return NextResponse.json({ error: "Session invalide" }, { status: 400 });
+    }
+    if (!(formSettings?.activeSessions ?? []).includes(sessionId)) {
+      return NextResponse.json({ error: "Cette session n'est pas ouverte aux inscriptions" }, { status: 403 });
+    }
+    const { isSessionLevelAllowed } = await import("@/lib/inscription-pricing");
+    const invalidLevels = selectedLevels.filter((lvl) => !isSessionLevelAllowed(sessionExists.level, lvl));
+    if (invalidLevels.length) {
+      return NextResponse.json(
+        { error: `Cette session n'accepte que le niveau ${sessionExists.level}` },
+        { status: 400 }
+      );
     }
 
     // Handle document upload once for all candidates
@@ -148,7 +174,10 @@ export async function POST(req) {
         lastNumber = parseInt(match[1], 10);
       }
     }
-    const { sendRegistrationEmail } = await import("@/lib/email");
+    const { sendRegistrationEmail, sendInscriptionSummaryEmail } = await import("@/lib/email");
+    const { resolvePricingLines, isExamenCompletSelected, computeBasketTotal } = await import("@/lib/inscription-pricing");
+    // isSessionLevelAllowed déjà importé plus haut pour la validation session
+    const { generateInscriptionSummaryBuffer } = await import("@/lib/pdf-inscription");
     const bcrypt = await import("bcryptjs");
 
     // Génération du mot de passe LMS (unique pour tous les niveaux de ce candidat)
@@ -168,14 +197,14 @@ export async function POST(req) {
     const lmsPasswordClear = generateLmsPassword();
     const lmsPasswordHash = await bcrypt.default.hash(lmsPasswordClear, 10);
 
+    const dossiers = [];
+    let lmsEmailSent = false;
+
     for (const lvl of selectedLevels) {
        // Filter modules/courses belonging to this specific level
        const lvlModules = selectedModules.filter(mCode => pricings.find(p => p.code === mCode && p.level === lvl));
        const lvlCourses = selectedPrepCourses.filter(cCode => pricings.find(p => p.code === cCode && p.level === lvl));
-       
-       let partialTotal = 0;
-       lvlModules.forEach(code => partialTotal += pricings.find(p => p.code === code)?.price || 0);
-       lvlCourses.forEach(code => partialTotal += pricings.find(p => p.code === code)?.price || 0);
+       const partialTotal = computeBasketTotal(pricings, lvlModules, lvlCourses);
 
        lastNumber++;
        const candidateNumber = `SMD-${lastNumber.toString().padStart(6, '0')}`;
@@ -215,15 +244,56 @@ export async function POST(req) {
        });
        createdIds.push(c.id);
 
+       dossiers.push({
+         id: c.id,
+         candidateNumber,
+         level: lvl,
+         isComplet: isExamenCompletSelected(pricings, lvl, lvlModules),
+         modules: resolvePricingLines(pricings, lvlModules),
+         prepCourses: resolvePricingLines(pricings, lvlCourses),
+         totalAmount: partialTotal,
+       });
+
        // Envoi email avec identifiants LMS (mot de passe en clair seulement au 1er niveau)
        if (email) {
           try {
             const pwdToSend = createdIds.length === 1 ? lmsPasswordClear : null;
-            await sendRegistrationEmail({ ...c, formType }, pwdToSend);
+            const sent = await sendRegistrationEmail({ ...c, formType }, pwdToSend);
+            if (sent && pwdToSend) lmsEmailSent = true;
           } catch(e) {
             console.error("Erreur envoi mail welcome:", e);
           }
        }
+    }
+
+    let sessionTitle = sessionExists.title || "—";
+    const summary = {
+      firstName,
+      lastName,
+      email,
+      phone,
+      formType,
+      sessionId,
+      sessionTitle,
+      dossiers,
+      // Total = sommes des dossiers persistés (codes hors niveaux sélectionnés exclus)
+      totalAmount: dossiers.reduce((sum, d) => sum + (d.totalAmount || 0), 0),
+      createdIds,
+      lmsEmailSent,
+      pdfEmailed: false,
+    };
+
+    // PDF récapitulatif → étudiant (To) + équipe en BCC via getInscriptionPdfTeamEmails().
+    // Await SMTP pour que pdfEmailed reflète le résultat réel.
+    if (email) {
+      try {
+        const pdfBuffer = await generateInscriptionSummaryBuffer(summary);
+        const pdfSent = await sendInscriptionSummaryEmail(summary, pdfBuffer);
+        summary.pdfEmailed = !!pdfSent;
+      } catch (e) {
+        console.error("Erreur génération/envoi PDF récapitulatif inscription:", e);
+        summary.pdfEmailed = false;
+      }
     }
 
     // Créer des notifications dans le tableau de bord pour TOUS les admins
@@ -239,7 +309,7 @@ export async function POST(req) {
       console.error("Erreur création notification dashboard admin:", e);
     }
 
-    // Notification par Email aux admins
+    // Notification email admins (flux existant, distinct du BCC équipe du PDF)
     try {
       const { sendAdminNotificationEmail } = await import("@/lib/email");
       await sendAdminNotificationEmail(
@@ -251,7 +321,7 @@ export async function POST(req) {
       console.error("Erreur notification email admin:", e);
     }
 
-    return NextResponse.json({ success: true, createdIds });
+    return NextResponse.json({ success: true, createdIds, summary });
   } catch (err) {
     console.error("Erreur inscription:", err);
     return NextResponse.json({ error: "Erreur lors de l'inscription" }, { status: 500 });
