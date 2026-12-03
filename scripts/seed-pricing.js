@@ -50,10 +50,15 @@ async function main() {
   for (const item of pricingData) {
     await prisma.pricing.upsert({
       where: { code: item.code },
-      update: { price: item.price, label: item.label, category: item.category, level: item.level },
+      update: { price: item.price, label: item.label, category: item.category, level: item.level, isActive: true },
       create: item,
     });
   }
+
+  // Doublon saisi à la main (code « NUR SCHREIBEN »). Le module canonique est B1_NUR_SCHREIBEN.
+  await prisma.pricing.deleteMany({
+    where: { code: 'NUR SCHREIBEN' },
+  });
 
   console.log("Pricing Seeding Complete!");
 }
