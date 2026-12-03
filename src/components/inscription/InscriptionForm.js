@@ -258,7 +258,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
   const pageBg = isOsd ? "bg-amber-50/20" : "bg-gray-50";
 
   return (
-    <div className={`min-h-screen ${pageBg} py-12 px-4 pb-32`}>
+    <div className={`min-h-screen ${pageBg} py-8 sm:py-12 px-3 sm:px-4 pb-44 sm:pb-32`}>
       <div className="max-w-4xl mx-auto space-y-8">
         <div className="text-center">
           <Link href="/inscription" className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#003366] mb-4">
@@ -277,7 +277,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               Inscription Cours Réguliers
             </span>
           )}
-          <h1 className="text-4xl font-extrabold text-[#003366] mb-2">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-[#003366] mb-2">
             {isOsd ? "Formulaire d'Inscription ÖSD" : "Formulaire de Préinscription"}
           </h1>
           <p className="text-gray-500 text-lg">
@@ -299,7 +299,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
         <motion.form
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className={`bg-white rounded-3xl p-8 md:p-12 shadow-2xl space-y-10 ${isOsd ? "border-2 border-amber-200" : "border border-gray-100"}`}
+          className={`bg-white rounded-3xl p-4 sm:p-8 md:p-12 shadow-2xl space-y-10 ${isOsd ? "border-2 border-amber-200" : "border border-gray-100"}`}
           onSubmit={handleSubmit}
         >
           <div className="space-y-6">
@@ -525,8 +525,8 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                 </div>
                 <p className="text-xs text-gray-600 mb-4">
                   Non obligatoire : le dossier peut être envoyé sans cours préparatoire. Un seul choix par niveau.
-                  Externe : étudiants qui ne suivent pas les cours réguliers de l&apos;institut.
-                  Interne : étudiants inscrits aux cours réguliers de l&apos;institut.
+                  Externe : étudiants qui ne suivent pas les cours réguliers du centre de formation.
+                  Interne : étudiants inscrits aux cours réguliers du centre de formation.
                 </p>
                 <div className="space-y-4">
                   {offeredLevels.map((lvlCode) => {
@@ -590,7 +590,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 bg-[#003366] text-white p-4 sm:p-6 shadow-[0_-10px_40px_rgba(0,0,0,0.2)] z-50 border-t-4 border-[#D4AF37]">
-        <div className="max-w-4xl mx-auto flex justify-between items-center gap-4">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
           <div className="flex items-center gap-3">
             <CreditCard size={32} className="text-[#D4AF37]" />
             <div>
@@ -600,7 +600,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               </p>
             </div>
           </div>
-          <p className="text-xs text-blue-100 max-w-xs text-right opacity-80">
+          <p className="text-xs text-blue-100 sm:max-w-xs sm:text-right opacity-80">
             Total = épreuves sélectionnées + cours préparatoires. À régler à la caisse.
           </p>
         </div>
