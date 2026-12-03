@@ -177,6 +177,68 @@ export async function sendRegistrationEmail(candidate, lmsPasswordClear = null) 
 }
 
 /**
+ * Récapitulatif d'inscription (PDF) envoyé uniquement à l'étudiant.
+ * Ne pas brancher ici d'emails équipe sans confirmation explicite des destinataires.
+ */
+export async function sendInscriptionSummaryEmail(summary, pdfBuffer) {
+  if (!summary?.email || !pdfBuffer) return false;
+
+  const dossiersHtml = (summary.dossiers || [])
+    .map(
+      (d) => `
+      <div style="margin: 12px 0; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
+        <p style="margin:0; font-weight:bold; color:#003366;">Niveau ${d.level} — ${d.candidateNumber || ""}</p>
+        <p style="margin:6px 0 0; font-size:13px; color:#475569;">
+          ${d.isComplet ? "Examen complet" : "Épreuves au choix"} · Sous-total : <strong>${Number(d.totalAmount || 0).toLocaleString("fr-FR")} FCFA</strong>
+        </p>
+      </div>`
+    )
+    .join("");
+
+  const mailOptions = {
+    from: getFromAddress(),
+    to: summary.email,
+    subject: `Récapitulatif d'inscription — montant à régler à la caisse`,
+    html: `
+      <div style="font-family: Arial, sans-serif; color: #003366; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+        <div style="background-color: #003366; padding: 20px; text-align: center;">
+          <h1 style="color: white; margin: 0; font-size: 22px;">Récapitulatif d'inscription</h1>
+          <p style="color: #D4AF37; margin: 6px 0 0; font-size: 12px; font-weight: bold; text-transform: uppercase;">À régler à la caisse</p>
+        </div>
+        <div style="padding: 28px;">
+          <p style="font-size: 16px;">Bonjour <strong>${summary.firstName || ""} ${summary.lastName || ""}</strong>,</p>
+          <p style="font-size: 15px; line-height: 1.5; color:#334155;">
+            Votre inscription a bien été enregistrée. Vous trouverez en pièce jointe le PDF récapitulatif de vos choix.
+          </p>
+          ${dossiersHtml}
+          <div style="margin: 20px 0; padding: 18px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; text-align: center;">
+            <p style="margin:0; font-size: 13px; color:#92400e;">Montant à payer à la caisse</p>
+            <p style="margin:8px 0 0; font-size: 26px; font-weight: bold; color:#92400e;">${Number(summary.totalAmount || 0).toLocaleString("fr-FR")} FCFA</p>
+          </div>
+          <p style="font-size: 13px; color:#64748b;">Aucun paiement en ligne. Présentez ce PDF au secrétariat pour valider votre dossier.</p>
+        </div>
+      </div>
+    `,
+    attachments: [
+      {
+        filename: `Recap_Inscription_${(summary.lastName || "SMD").replace(/\s+/g, "_")}.pdf`,
+        content: pdfBuffer,
+        contentType: "application/pdf",
+      },
+    ],
+  };
+
+  try {
+    const transporter = getTransporter();
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("Erreur d'envoi PDF récapitulatif inscription:", error);
+    return false;
+  }
+}
+
+/**
  * Reçu de paiement avec PDF joint
  */
 export async function sendPaymentReceiptEmail(candidate, payment, sessionTitle) {

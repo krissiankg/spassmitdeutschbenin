@@ -148,7 +148,9 @@ export async function POST(req) {
         lastNumber = parseInt(match[1], 10);
       }
     }
-    const { sendRegistrationEmail } = await import("@/lib/email");
+    const { sendRegistrationEmail, sendInscriptionSummaryEmail } = await import("@/lib/email");
+    const { resolvePricingLines, isExamenCompletSelected } = await import("@/lib/inscription-pricing");
+    const { generateInscriptionSummaryBuffer } = await import("@/lib/pdf-inscription");
     const bcrypt = await import("bcryptjs");
 
     // Génération du mot de passe LMS (unique pour tous les niveaux de ce candidat)
@@ -168,6 +170,10 @@ export async function POST(req) {
     const lmsPasswordClear = generateLmsPassword();
     const lmsPasswordHash = await bcrypt.default.hash(lmsPasswordClear, 10);
 
+    const dossiers = [];
+    let basketTotal = 0;
+    let lmsEmailSent = false;
+
     for (const lvl of selectedLevels) {
        // Filter modules/courses belonging to this specific level
        const lvlModules = selectedModules.filter(mCode => pricings.find(p => p.code === mCode && p.level === lvl));
@@ -176,6 +182,7 @@ export async function POST(req) {
        let partialTotal = 0;
        lvlModules.forEach(code => partialTotal += pricings.find(p => p.code === code)?.price || 0);
        lvlCourses.forEach(code => partialTotal += pricings.find(p => p.code === code)?.price || 0);
+       basketTotal += partialTotal;
 
        lastNumber++;
        const candidateNumber = `SMD-${lastNumber.toString().padStart(6, '0')}`;
@@ -215,15 +222,53 @@ export async function POST(req) {
        });
        createdIds.push(c.id);
 
+       dossiers.push({
+         id: c.id,
+         candidateNumber,
+         level: lvl,
+         isComplet: isExamenCompletSelected(pricings, lvl, lvlModules),
+         modules: resolvePricingLines(pricings, lvlModules),
+         prepCourses: resolvePricingLines(pricings, lvlCourses),
+         totalAmount: partialTotal,
+       });
+
        // Envoi email avec identifiants LMS (mot de passe en clair seulement au 1er niveau)
        if (email) {
           try {
             const pwdToSend = createdIds.length === 1 ? lmsPasswordClear : null;
-            await sendRegistrationEmail({ ...c, formType }, pwdToSend);
+            const sent = await sendRegistrationEmail({ ...c, formType }, pwdToSend);
+            if (sent && pwdToSend) lmsEmailSent = true;
           } catch(e) {
             console.error("Erreur envoi mail welcome:", e);
           }
        }
+    }
+
+    let sessionTitle = sessionExists.title || "—";
+    const summary = {
+      firstName,
+      lastName,
+      email,
+      phone,
+      formType,
+      sessionId,
+      sessionTitle,
+      dossiers,
+      totalAmount: basketTotal,
+      createdIds,
+      lmsEmailSent,
+      pdfEmailed: false,
+    };
+
+    // PDF récapitulatif → étudiant uniquement (pas d'emails équipe inventés ici)
+    if (email) {
+      try {
+        const pdfBuffer = await generateInscriptionSummaryBuffer(summary);
+        const pdfSent = await sendInscriptionSummaryEmail(summary, pdfBuffer);
+        summary.pdfEmailed = !!pdfSent;
+      } catch (e) {
+        console.error("Erreur envoi PDF récapitulatif étudiant:", e);
+      }
     }
 
     // Créer des notifications dans le tableau de bord pour TOUS les admins
@@ -239,7 +284,7 @@ export async function POST(req) {
       console.error("Erreur création notification dashboard admin:", e);
     }
 
-    // Notification par Email aux admins
+    // Notification par Email aux admins (destinataires existants — pas de nouveaux emails équipe pour le PDF)
     try {
       const { sendAdminNotificationEmail } = await import("@/lib/email");
       await sendAdminNotificationEmail(
@@ -251,7 +296,7 @@ export async function POST(req) {
       console.error("Erreur notification email admin:", e);
     }
 
-    return NextResponse.json({ success: true, createdIds });
+    return NextResponse.json({ success: true, createdIds, summary });
   } catch (err) {
     console.error("Erreur inscription:", err);
     return NextResponse.json({ error: "Erreur lors de l'inscription" }, { status: 500 });

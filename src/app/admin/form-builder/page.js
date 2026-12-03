@@ -154,7 +154,7 @@ export default function FormBuilderPage() {
   };
 
   const copyToClipboard = () => {
-    const url = `${window.location.origin}/register`;
+    const url = `${window.location.origin}/inscription`;
     navigator.clipboard.writeText(url);
     toast.success("Lien d'inscription copié !");
   };
@@ -177,13 +177,13 @@ export default function FormBuilderPage() {
               <Copy size={18}/>
             </button>
             <a 
-              href="/register" 
+              href="/inscription" 
               target="_blank"
               onClick={(e) => {
                  if(!settings.isOpen) {
                     e.preventDefault();
                     if(confirm("Le portail est fermé au public. Vous seul pourrez consulter un aperçu simulé. Continuer ?")) {
-                       window.open("/register", "_blank");
+                       window.open("/inscription", "_blank");
                     }
                  }
               }}
@@ -222,8 +222,8 @@ export default function FormBuilderPage() {
         <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4">Activation des Formulaires Publics</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
-            { key: 'simpleFormActive', icon: '📚', label: 'Formulaire Simple', desc: 'Cours réguliers — toute l\'année', href: '/register/simple', color: '#003366' },
-            { key: 'osdFormActive', icon: '🎓', label: 'Formulaire ÖSD', desc: 'Examens ÖSD — période spéciale', href: '/register/osd', color: '#D4AF37' }
+            { key: 'simpleFormActive', icon: '📚', label: 'Formulaire Simple', desc: 'Cours réguliers — toute l\'année', href: '/inscription/simple', color: '#003366' },
+            { key: 'osdFormActive', icon: '🎓', label: 'Formulaire ÖSD', desc: 'Examens ÖSD — période spéciale', href: '/inscription/osd', color: '#D4AF37' }
           ].map(({ key, icon, label, desc, href, color }) => {
             const isOn = settings[key];
             return (
@@ -262,7 +262,7 @@ export default function FormBuilderPage() {
             );
           })}
         </div>
-        <p className="text-xs text-gray-400 dark:text-gray-500 mt-3">⚠️ Ces toggles contrôlent la disponibilité de chaque formulaire sur la page publique <strong>/register</strong>. Un formulaire inactif apparaît grisé et non-cliquable.</p>
+        <p className="text-xs text-gray-400 dark:text-gray-500 mt-3">⚠️ Ces toggles contrôlent la disponibilité de chaque formulaire sur la page publique <strong>/inscription</strong> (alias <strong>/register</strong>). Un formulaire inactif apparaît grisé et non-cliquable.</p>
       </div>
 
       <div className="bg-white dark:bg-[#121212] rounded-3xl p-8 shadow-sm border border-gray-100 dark:border-gray-800">
