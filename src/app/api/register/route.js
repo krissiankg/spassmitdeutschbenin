@@ -2,16 +2,8 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import fs from "fs";
 import path from "path";
-import { isMaintenanceMode } from "@/lib/maintenance";
-
 export async function POST(req) {
   try {
-    if (isMaintenanceMode()) {
-      return NextResponse.json(
-        { error: "Le site est en maintenance. Les inscriptions sont suspendues." },
-        { status: 503 }
-      );
-    }
     const formData = await req.formData();
     
     // Validate required fields
