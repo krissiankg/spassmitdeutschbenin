@@ -6,8 +6,9 @@ export function isMaintenanceMode() {
 
 const ADMIN_PAGES = ["/admin", "/login", "/forgot-password", "/reset-password", "/maintenance"];
 
-/** Visible pendant la maintenance pour relecture du formulaire. L'envoi reste bloqué. */
+/** Visible pendant la maintenance pour relecture et test du formulaire. */
 const INSCRIPTION_PREVIEW_PAGES = ["/inscription"];
+const INSCRIPTION_PREVIEW_APIS = ["/api/register"];
 
 /** Open without a session: admin auth and the admin screens that call them. */
 const ADMIN_APIS = ["/api/admin", "/api/auth", "/api/form-settings"];
@@ -28,7 +29,8 @@ export function isAdminPath(pathname) {
 }
 
 export function isInscriptionPreviewPath(pathname) {
-  return INSCRIPTION_PREVIEW_PAGES.some((prefix) => matchesPrefix(pathname, prefix));
+  if (INSCRIPTION_PREVIEW_PAGES.some((prefix) => matchesPrefix(pathname, prefix))) return true;
+  return INSCRIPTION_PREVIEW_APIS.some((prefix) => matchesPrefix(pathname, prefix));
 }
 
 export function isAdminSessionApi(pathname) {
