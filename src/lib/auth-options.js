@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import * as otplib from "otplib";
 const { authenticator } = otplib;
 import prisma from "./prisma";
+import { isMaintenanceMode } from "./maintenance";
 
 export const authOptions = {
   providers: [
@@ -45,6 +46,9 @@ export const authOptions = {
         twoFactorCode: { label: "2FA", type: "text" }
       },
       async authorize(credentials) {
+        if (isMaintenanceMode()) {
+          throw new Error("Le site est en maintenance. La connexion étudiant est suspendue.");
+        }
         if (!credentials?.email || !credentials?.password) {
           throw new Error("Identifiants requis");
         }

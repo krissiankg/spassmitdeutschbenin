@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { isMaintenanceMode } from "@/lib/maintenance";
 
 export async function POST(request) {
   try {
+    if (isMaintenanceMode()) {
+      return NextResponse.json(
+        { error: "Le site est en maintenance. La consultation des résultats est suspendue." },
+        { status: 503 }
+      );
+    }
     const { candidateNumber, consultationCode } = await request.json();
 
     if (!candidateNumber || !consultationCode) {

@@ -1,15 +1,31 @@
 import { NextResponse } from 'next/server';
+import { isAdminPath, isMaintenanceMode } from '@/lib/maintenance';
 
-// Simple locale middleware: reads NEXT_LOCALE cookie and sets it.
-// Does NOT redirect or rewrite URLs — keeps all existing routes intact.
 export function middleware(request) {
+  const { pathname } = request.nextUrl;
+
+  if (isMaintenanceMode()) {
+    if (!isAdminPath(pathname)) {
+      if (pathname.startsWith('/api/')) {
+        return NextResponse.json(
+          { error: "Le site est en maintenance. Merci de réessayer plus tard." },
+          { status: 503 }
+        );
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = '/maintenance';
+      return NextResponse.rewrite(url);
+    }
+  } else if (pathname === '/maintenance') {
+    return NextResponse.redirect(new URL('/', request.url));
+  }
+
   const response = NextResponse.next();
-  
-  // If no locale cookie is set, default to 'fr'
+
   const localeCookie = request.cookies.get('NEXT_LOCALE');
   if (!localeCookie) {
     response.cookies.set('NEXT_LOCALE', 'fr', {
-      maxAge: 60 * 60 * 24 * 365, // 1 year
+      maxAge: 60 * 60 * 24 * 365,
       path: '/',
       sameSite: 'lax'
     });
@@ -20,7 +36,6 @@ export function middleware(request) {
 
 export const config = {
   matcher: [
-    // Match all paths except api, _next, static files, uploads and icons
-    '/((?!api|_next/static|_next/image|uploads|favicon.ico|icons|logo.png).*)'
+    '/((?!_next/static|_next/image|uploads|favicon.ico|icons|logo.png).*)'
   ]
 };
