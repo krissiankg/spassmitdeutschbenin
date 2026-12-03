@@ -13,6 +13,7 @@ import {
   getStandardModulesForLevel,
   getSpecialModulesForLevel,
   isExamenCompletSelected,
+  isSessionLevelAllowed,
   NON_COMPLET_MODULE_CODES,
 } from "@/lib/inscription-pricing";
 
@@ -72,16 +73,22 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
 
   const hc = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  const ensureLevel = (lvl, modulesNext) => {
-    const hasAny = modulesNext.some((code) => {
-      const p = pricings.find((x) => x.code === code);
-      return p?.level === lvl;
-    });
-    setSelectedLevels((prev) => {
-      if (hasAny && !prev.includes(lvl)) return [...prev, lvl];
-      if (!hasAny && prev.includes(lvl)) return prev.filter((x) => x !== lvl);
-      return prev;
-    });
+  const syncLevelsFromModules = (modulesNext) => {
+    const levels = Array.from(
+      new Set(
+        modulesNext
+          .map((code) => pricings.find((x) => x.code === code)?.level)
+          .filter(Boolean)
+      )
+    );
+    setSelectedLevels(levels);
+    // Drop prep courses that no longer match selected exam levels
+    setSelectedPrepCourses((prev) =>
+      prev.filter((code) => {
+        const p = pricings.find((x) => x.code === code);
+        return p && levels.includes(p.level);
+      })
+    );
   };
 
   const toggleExamenComplet = (lvl) => {
@@ -89,22 +96,21 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     const specials = getSpecialModulesForLevel(pricings, lvl).map((p) => p.code);
     const alreadyComplet = isExamenCompletSelected(pricings, lvl, selectedModules);
 
+    let next;
     if (alreadyComplet) {
-      const next = selectedModules.filter(
+      next = selectedModules.filter(
         (c) => !standards.includes(c) && !specials.includes(c)
       );
-      setSelectedModules(next);
-      ensureLevel(lvl, next);
     } else {
       // Complet = modules standard uniquement ; retire Nur Schreiben / options spéciales
-      let next = selectedModules.filter((c) => {
+      next = selectedModules.filter((c) => {
         const p = pricings.find((x) => x.code === c);
         return !(p?.level === lvl && p.category === "MODULE");
       });
       next = Array.from(new Set([...next, ...standards]));
-      setSelectedModules(next);
-      setSelectedLevels((prev) => (prev.includes(lvl) ? prev : [...prev, lvl]));
     }
+    setSelectedModules(next);
+    syncLevelsFromModules(next);
   };
 
   const toggleMod = (code) => {
@@ -113,31 +119,39 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     const lvl = pricing.level;
     const isSpecial = NON_COMPLET_MODULE_CODES.has(code);
 
-    setSelectedModules((prev) => {
-      let next;
-      if (prev.includes(code)) {
-        next = prev.filter((x) => x !== code);
-      } else if (isSpecial) {
-        // Nur Schreiben : exclusif des autres modules du même niveau
-        next = prev.filter((c) => {
-          const p = pricings.find((x) => x.code === c);
-          return !(p?.level === lvl && p.category === "MODULE");
-        });
-        next = [...next, code];
-      } else {
-        // Épreuve classique : retire les options spéciales du niveau
-        next = prev.filter((c) => !(NON_COMPLET_MODULE_CODES.has(c) && pricings.find((x) => x.code === c)?.level === lvl));
-        next = [...next, code];
-      }
-      ensureLevel(lvl, next);
-      return next;
-    });
+    let next;
+    if (selectedModules.includes(code)) {
+      next = selectedModules.filter((x) => x !== code);
+    } else if (isSpecial) {
+      // Nur Schreiben : exclusif des autres modules du même niveau
+      next = selectedModules.filter((c) => {
+        const p = pricings.find((x) => x.code === c);
+        return !(p?.level === lvl && p.category === "MODULE");
+      });
+      next = [...next, code];
+    } else {
+      // Épreuve classique : retire les options spéciales du niveau
+      next = selectedModules.filter(
+        (c) => !(NON_COMPLET_MODULE_CODES.has(c) && pricings.find((x) => x.code === c)?.level === lvl)
+      );
+      next = [...next, code];
+    }
+    setSelectedModules(next);
+    syncLevelsFromModules(next);
   };
 
   const togglePrep = (code) => {
-    setSelectedPrepCourses((p) =>
-      p.includes(code) ? p.filter((x) => x !== code) : [...p, code]
-    );
+    const pricing = pricings.find((p) => p.code === code);
+    if (!pricing) return;
+    setSelectedPrepCourses((prev) => {
+      if (prev.includes(code)) return prev.filter((x) => x !== code);
+      // Une seule option prep (interne OU externe) par niveau
+      const withoutSameLevel = prev.filter((c) => {
+        const p = pricings.find((x) => x.code === c);
+        return p?.level !== pricing.level;
+      });
+      return [...withoutSameLevel, code];
+    });
   };
 
   const fileToBase64 = (f) =>
@@ -199,21 +213,37 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     }
   };
 
-  if (formSettings && !formSettings.isOpen) {
+  const formTypeActive = isOsd
+    ? (formSettings?.osdFormActive ?? false)
+    : (formSettings?.simpleFormActive ?? true);
+
+  if (formSettings && (!formSettings.isOpen || !formTypeActive)) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-3xl p-10 max-w-lg w-full text-center shadow-2xl">
           <ShieldCheck size={40} className="text-amber-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-[#003366] mb-3">Inscriptions Fermées</h2>
-          <p className="text-gray-500 mb-6">{formSettings.closingMessage}</p>
-          <Link href="/" className="inline-block bg-[#003366] text-white px-8 py-3 rounded-xl font-bold">Retour</Link>
+          <p className="text-gray-500 mb-6">
+            {!formSettings.isOpen
+              ? formSettings.closingMessage
+              : isOsd
+                ? "Le formulaire d'examen ÖSD n'est pas ouvert pour le moment."
+                : "Le formulaire d'inscription aux cours n'est pas ouvert pour le moment."}
+          </p>
+          <Link href="/inscription" className="inline-block bg-[#003366] text-white px-8 py-3 rounded-xl font-bold">Retour</Link>
         </div>
       </div>
     );
   }
 
-  const levelPricings = pricings.filter((p) => p.category === "LEVEL");
-  const prepPricings = pricings.filter((p) => p.category === "PREP_COURSE");
+  const selectedSession = sessions.find((s) => s.id === formData.sessionId);
+  const levelPricings = pricings.filter((p) => {
+    if (p.category !== "LEVEL") return false;
+    return isSessionLevelAllowed(selectedSession?.level, p.level);
+  });
+  const prepPricings = pricings.filter(
+    (p) => p.category === "PREP_COURSE" && selectedLevels.includes(p.level)
+  );
   const accent = isOsd ? "#D4AF37" : "#003366";
   const input = `w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 outline-none ${isOsd ? "focus:ring-[#D4AF37]" : "focus:ring-[#003366]"}`;
   const pageBg = isOsd ? "bg-amber-50/20" : "bg-gray-50";
@@ -296,7 +326,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                     type="file"
                     accept="image/jpeg,image/png,application/pdf"
                     id={`id-upload-${formType}`}
-                    className="hidden"
+                    className="sr-only"
                     onChange={(e) => {
                       if (e.target.files?.[0]) {
                         if (e.target.files[0].size > 5242880) return toast.error("Max 5Mo");
@@ -356,7 +386,19 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                 required
                 name="sessionId"
                 value={formData.sessionId}
-                onChange={hc}
+                onChange={(e) => {
+                  const nextSessionId = e.target.value;
+                  const nextSession = sessions.find((s) => s.id === nextSessionId);
+                  setFormData({ ...formData, sessionId: nextSessionId });
+                  if (nextSession?.level && nextSession.level !== "MULTI") {
+                    const nextModules = selectedModules.filter((code) => {
+                      const p = pricings.find((x) => x.code === code);
+                      return p?.level === nextSession.level;
+                    });
+                    setSelectedModules(nextModules);
+                    syncLevelsFromModules(nextModules);
+                  }
+                }}
                 className={`w-full px-4 py-3 bg-white border rounded-xl outline-none shadow-sm ${isOsd ? "border-amber-200 focus:ring-2 focus:ring-[#D4AF37]" : "border-gray-200 focus:ring-2 focus:ring-[#003366]"}`}
               >
                 <option value="">{isOsd ? "Sélectionnez une session ÖSD disponible" : "Sélectionnez une session disponible"}</option>
@@ -410,7 +452,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               <div>
                 <h4 className="text-sm font-bold text-[#003366] mb-1">Épreuves au choix</h4>
                 <p className="text-xs text-gray-500 mb-3">
-                  Sélectionnez uniquement les épreuves souhaitées (alternative à l&apos;examen complet). Pour B1, « Nur Schreiben » est une option séparée à 35&nbsp;000 FCFA.
+                  Sélectionnez uniquement les épreuves souhaitées (alternative à l&apos;examen complet). Pour B1, « Nur Schreiben » est une option séparée (hors examen complet).
                 </p>
               </div>
               {levelPricings.map((lvlRow) => {
@@ -468,11 +510,11 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               })}
             </div>
 
-            {prepPricings.length > 0 && (
+            {selectedLevels.length > 0 && prepPricings.length > 0 && (
               <div>
                 <h4 className="text-sm font-bold text-[#003366] mb-1">Cours préparatoires</h4>
                 <p className="text-xs text-gray-500 mb-3">
-                  Distinguez clairement le cours <strong>interne</strong> (apprenants du centre) et le cours <strong>externe</strong>.
+                  Un seul choix par niveau : <strong>interne</strong> ou <strong>externe</strong>, uniquement pour les niveaux d&apos;examen sélectionnés.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {prepPricings.map((p) => {

@@ -93,7 +93,7 @@ export default function InscriptionChoicePage() {
           <Link href="/">
             <Image src="/logo.png" alt="Spass mit Deutsch Benin" width={80} height={80} className="h-20 mx-auto object-contain mb-6 hover:scale-105 transition-transform" />
           </Link>
-          <h1 className="text-4xl font-extrabold text-[#003366] tracking-tight mb-3">Inscription</h1>
+          <h1 className="text-4xl font-extrabold text-[#003366] tracking-tight mb-3">{t("register.portalTitle")}</h1>
           <p className="text-gray-500 text-lg max-w-xl mx-auto">{t("register.portalSubtitle")}</p>
         </motion.div>
 

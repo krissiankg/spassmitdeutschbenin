@@ -47,9 +47,29 @@ export async function POST(req) {
       return NextResponse.json({ error: "Champs obligatoires manquants" }, { status: 400 });
     }
 
+    const formSettings = await prisma.formSettings.findUnique({ where: { id: "global" } });
+    if (formSettings && !formSettings.isOpen) {
+      return NextResponse.json({ error: "Les inscriptions sont fermées" }, { status: 403 });
+    }
+    if (formType === "OSD" && formSettings && formSettings.osdFormActive === false) {
+      return NextResponse.json({ error: "Le formulaire ÖSD est désactivé" }, { status: 403 });
+    }
+    if (formType === "SIMPLE" && formSettings && formSettings.simpleFormActive === false) {
+      return NextResponse.json({ error: "Le formulaire cours est désactivé" }, { status: 403 });
+    }
+
     const sessionExists = await prisma.session.findUnique({ where: { id: sessionId } });
     if (!sessionExists) {
         return NextResponse.json({ error: "Session invalide" }, { status: 400 });
+    }
+    if (sessionExists.level && sessionExists.level !== "MULTI") {
+      const invalidLevels = selectedLevels.filter((lvl) => lvl !== sessionExists.level);
+      if (invalidLevels.length) {
+        return NextResponse.json(
+          { error: `Cette session n'accepte que le niveau ${sessionExists.level}` },
+          { status: 400 }
+        );
+      }
     }
 
     // Handle document upload once for all candidates
@@ -149,7 +169,7 @@ export async function POST(req) {
       }
     }
     const { sendRegistrationEmail, sendInscriptionSummaryEmail } = await import("@/lib/email");
-    const { resolvePricingLines, isExamenCompletSelected } = await import("@/lib/inscription-pricing");
+    const { resolvePricingLines, isExamenCompletSelected, computeBasketTotal } = await import("@/lib/inscription-pricing");
     const { generateInscriptionSummaryBuffer } = await import("@/lib/pdf-inscription");
     const bcrypt = await import("bcryptjs");
 
@@ -171,18 +191,13 @@ export async function POST(req) {
     const lmsPasswordHash = await bcrypt.default.hash(lmsPasswordClear, 10);
 
     const dossiers = [];
-    let basketTotal = 0;
     let lmsEmailSent = false;
 
     for (const lvl of selectedLevels) {
        // Filter modules/courses belonging to this specific level
        const lvlModules = selectedModules.filter(mCode => pricings.find(p => p.code === mCode && p.level === lvl));
        const lvlCourses = selectedPrepCourses.filter(cCode => pricings.find(p => p.code === cCode && p.level === lvl));
-       
-       let partialTotal = 0;
-       lvlModules.forEach(code => partialTotal += pricings.find(p => p.code === code)?.price || 0);
-       lvlCourses.forEach(code => partialTotal += pricings.find(p => p.code === code)?.price || 0);
-       basketTotal += partialTotal;
+       const partialTotal = computeBasketTotal(pricings, lvlModules, lvlCourses);
 
        lastNumber++;
        const candidateNumber = `SMD-${lastNumber.toString().padStart(6, '0')}`;
@@ -254,20 +269,24 @@ export async function POST(req) {
       sessionId,
       sessionTitle,
       dossiers,
-      totalAmount: basketTotal,
+      totalAmount: computeBasketTotal(pricings, selectedModules, selectedPrepCourses),
       createdIds,
       lmsEmailSent,
       pdfEmailed: false,
     };
 
-    // PDF récapitulatif → étudiant uniquement (pas d'emails équipe inventés ici)
+    // PDF récapitulatif → étudiant uniquement (pas d'emails équipe inventés ici).
+    // Envoi fire-and-forget pour ne pas bloquer la réponse HTTP sur SMTP.
     if (email) {
       try {
         const pdfBuffer = await generateInscriptionSummaryBuffer(summary);
-        const pdfSent = await sendInscriptionSummaryEmail(summary, pdfBuffer);
-        summary.pdfEmailed = !!pdfSent;
+        summary.pdfEmailed = true;
+        void sendInscriptionSummaryEmail(summary, pdfBuffer).catch((e) => {
+          console.error("Erreur envoi PDF récapitulatif étudiant:", e);
+        });
       } catch (e) {
-        console.error("Erreur envoi PDF récapitulatif étudiant:", e);
+        console.error("Erreur génération PDF récapitulatif étudiant:", e);
+        summary.pdfEmailed = false;
       }
     }
 

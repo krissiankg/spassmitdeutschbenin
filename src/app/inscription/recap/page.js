@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CheckCircle, Download, Home, CreditCard } from "lucide-react";
 import { motion } from "framer-motion";
+import { toast } from "react-hot-toast";
 import { SUMMARY_STORAGE_KEY } from "@/components/inscription/InscriptionForm";
 import { formatFcfa } from "@/lib/inscription-pricing";
 
@@ -21,8 +22,13 @@ export default function InscriptionRecapPage() {
 
   const handleDownload = async () => {
     if (!summary) return;
-    const { downloadInscriptionSummaryPdf } = await import("@/lib/pdf-inscription");
-    downloadInscriptionSummaryPdf(summary);
+    try {
+      const { downloadInscriptionSummaryPdf } = await import("@/lib/pdf-inscription");
+      downloadInscriptionSummaryPdf(summary);
+    } catch (err) {
+      console.error(err);
+      toast.error("Impossible de générer le PDF. Réessayez.");
+    }
   };
 
   if (!ready) {

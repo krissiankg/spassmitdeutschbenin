@@ -5,6 +5,10 @@ function drawSummary(doc, summary, pageWidth) {
   const margin = 16;
   let y = 20;
   const line = (text, opts = {}) => {
+    if (y > 270) {
+      doc.addPage();
+      y = 20;
+    }
     const { size = 10, bold = false, color = [0, 0, 0], x = margin } = opts;
     doc.setFont("helvetica", bold ? "bold" : "normal");
     doc.setFontSize(size);
@@ -32,10 +36,6 @@ function drawSummary(doc, summary, pageWidth) {
   line(`Session : ${summary.sessionTitle || "—"}`, { gap: 10 });
 
   (summary.dossiers || []).forEach((d, idx) => {
-    if (y > 250) {
-      doc.addPage();
-      y = 20;
-    }
     line(`Dossier ${idx + 1} — Niveau ${d.level}`, { bold: true, size: 11, color: [0, 51, 102], gap: 7 });
     line(`N° dossier : ${d.candidateNumber || "—"}`);
     line(d.isComplet ? "Formule : Examen complet" : "Formule : Épreuves au choix", { gap: 5 });
@@ -82,7 +82,7 @@ function drawSummary(doc, summary, pageWidth) {
   y += 14;
   doc.setFontSize(8);
   doc.setTextColor(140);
-  doc.text(`Émis le ${new Date().toLocaleString("fr-FR")}`, margin, y);
+  doc.text(`Émis le ${new Date().toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")}`, margin, y);
 }
 
 /** Construit le document jsPDF (partagé client/serveur). */

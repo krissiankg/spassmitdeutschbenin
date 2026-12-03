@@ -48,35 +48,12 @@ export function computeBasketTotal(pricings, selectedModules, selectedPrepCourse
   return total;
 }
 
+/** Helvetica (jsPDF) ne rend pas U+202F / NBSP — normaliser en espace simple. */
 export function formatFcfa(amount) {
-  return `${Number(amount || 0).toLocaleString('fr-FR')} FCFA`;
+  return `${Number(amount || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')} FCFA`;
 }
 
-/** Vérifie la table officielle (utile seed / audit). */
-export const OFFICIAL_PRICING_TABLE = {
-  A1: {
-    complet: 70000,
-    epreuves: { Écrit: 50000, Oral: 20000 },
-    prepInterne: 25000,
-    prepExterne: 45000,
-  },
-  A2: {
-    complet: 76000,
-    epreuves: { Écrit: 53000, Oral: 23000 },
-    prepInterne: 25000,
-    prepExterne: 45000,
-  },
-  B1: {
-    complet: 98000,
-    epreuves: { Lesen: 24500, Hören: 24500, Schreiben: 24500, Sprechen: 24500 },
-    nurSchreiben: 35000,
-    prepInterne: 25000,
-    prepExterne: 50000,
-  },
-  B2: {
-    complet: 114500,
-    epreuves: { Écrit: 80000, Oral: 34500 },
-    prepInterne: 35000,
-    prepExterne: 60000,
-  },
-};
+export function isSessionLevelAllowed(sessionLevel, examLevel) {
+  if (!sessionLevel || sessionLevel === 'MULTI') return true;
+  return sessionLevel === examLevel;
+}
