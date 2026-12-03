@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const RETURN_AT = Date.parse("2027-12-04T10:00:00+01:00");
+const RETURN_AT = Date.parse("2026-12-04T10:00:00+01:00");
 
 const UNITS = [
   { key: "days", label: "Jours" },
@@ -53,19 +53,24 @@ export default function MaintenanceExtras() {
         <p id="return-online" className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] text-center mb-1">
           Retour en ligne prévu
         </p>
-        <p className="text-center text-sm text-[#003366] dark:text-gray-200 font-semibold mb-4">
-          4 décembre 2027, 10:00 · Porto-Novo (UTC+1)
+        <p className="text-center text-sm leading-snug text-[#003366] dark:text-gray-200 font-semibold mb-4">
+          <span className="block">4 décembre 2026, 10:00</span>
+          <span className="mt-0.5 block text-xs font-medium text-gray-500 dark:text-gray-400">
+            Porto-Novo (UTC+1)
+          </span>
         </p>
-        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           {UNITS.map((unit) => (
             <div
               key={unit.key}
-              className="rounded-2xl border border-[#D4AF37]/50 bg-[#003366] text-white px-1 py-3 text-center"
+              className="min-w-0 rounded-2xl border border-[#D4AF37]/50 bg-[#003366] text-white px-2 py-3 text-center"
             >
               <div className="text-2xl sm:text-3xl font-extrabold tabular-nums text-[#FFCC00]">
                 {left ? (unit.key === "days" ? left.days : pad(left[unit.key])) : "—"}
               </div>
-              <div className="mt-1 text-[10px] uppercase tracking-wider text-white/70">{unit.label}</div>
+              <div className="mt-1 text-[11px] uppercase tracking-wide leading-none text-white/70 whitespace-nowrap">
+                {unit.label}
+              </div>
             </div>
           ))}
         </div>
@@ -80,7 +85,7 @@ export default function MaintenanceExtras() {
         <p id="mini-game" className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] mb-2">
           Mini-jeu · une question
         </p>
-        <p className="text-sm font-bold text-[#003366] dark:text-white mb-3">
+        <p className="text-sm font-bold leading-snug break-words text-[#003366] dark:text-white mb-3">
           Welches Prüfungsmodul bedeutet « écrire » ?
         </p>
         <div className="grid gap-2">
