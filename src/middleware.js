@@ -1,6 +1,6 @@
 import { getToken } from 'next-auth/jwt';
 import { NextResponse } from 'next/server';
-import { isAdminPath, isAdminPrincipal, isAdminSessionApi, isMaintenanceMode } from '@/lib/maintenance';
+import { isAdminPath, isAdminPrincipal, isAdminSessionApi, isInscriptionPreviewPath, isMaintenanceMode } from '@/lib/maintenance';
 
 async function staffSessionAllowed(request, pathname) {
   if (!isAdminSessionApi(pathname)) return false;
@@ -15,7 +15,7 @@ export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
   if (isMaintenanceMode()) {
-    const allowed = isAdminPath(pathname) || await staffSessionAllowed(request, pathname);
+    const allowed = isAdminPath(pathname) || isInscriptionPreviewPath(pathname) || await staffSessionAllowed(request, pathname);
     if (!allowed) {
       if (pathname.startsWith('/api/')) {
         return NextResponse.json(
