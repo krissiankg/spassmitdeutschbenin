@@ -42,7 +42,7 @@ export async function POST(req) {
       customData = JSON.parse(customDataStr || "{}");
     } catch(e) {}
 
-    if (!firstName || !lastName || !sessionId || selectedLevels.length === 0) {
+    if (!firstName || !lastName || !sessionId) {
       return NextResponse.json({ error: "Champs obligatoires manquants" }, { status: 400 });
     }
 
@@ -68,15 +68,6 @@ export async function POST(req) {
     if (!(formSettings?.activeSessions ?? []).includes(sessionId)) {
       return NextResponse.json({ error: "Cette session n'est pas ouverte aux inscriptions" }, { status: 403 });
     }
-    const { isSessionLevelAllowed } = await import("@/lib/inscription-pricing");
-    const invalidLevels = selectedLevels.filter((lvl) => !isSessionLevelAllowed(sessionExists.level, lvl));
-    if (invalidLevels.length) {
-      return NextResponse.json(
-        { error: `Cette session n'accepte que le niveau ${sessionExists.level}` },
-        { status: 400 }
-      );
-    }
-
     // Handle document upload once for all candidates
     let documentUrl = null;
     if (documentFile) {
@@ -144,7 +135,27 @@ export async function POST(req) {
 
     // Server-side calculation to prevent manipulation
     const pricings = await prisma.pricing.findMany();
-    
+    const { isSessionLevelAllowed } = await import("@/lib/inscription-pricing");
+    const dossierLevels = new Set(selectedLevels);
+    for (const code of [...selectedModules, ...selectedPrepCourses]) {
+      const level = pricings.find((p) => p.code === code)?.level;
+      if (level) dossierLevels.add(level);
+    }
+    selectedLevels = [...dossierLevels];
+    if (selectedLevels.length === 0) {
+      return NextResponse.json(
+        { error: "Choisissez une épreuve ou un cours préparatoire" },
+        { status: 400 }
+      );
+    }
+    const invalidLevels = selectedLevels.filter((lvl) => !isSessionLevelAllowed(sessionExists.level, lvl));
+    if (invalidLevels.length) {
+      return NextResponse.json(
+        { error: `Cette session n'accepte que le niveau ${sessionExists.level}` },
+        { status: 400 }
+      );
+    }
+
     // We split into multiple Candidate rows (One per selectedLevel)
     const createdIds = [];
     

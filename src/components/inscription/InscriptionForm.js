@@ -83,13 +83,6 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
       )
     );
     setSelectedLevels(levels);
-    // Drop prep courses that no longer match selected exam levels
-    setSelectedPrepCourses((prev) =>
-      prev.filter((code) => {
-        const p = pricings.find((x) => x.code === code);
-        return p && levels.includes(p.level);
-      })
-    );
   };
 
   const toggleExamenComplet = (lvl) => {
@@ -168,18 +161,13 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     if (!formData.firstName || !formData.lastName || !formData.sessionId) {
       return toast.error("Champs obligatoires manquants");
     }
-    if (!selectedLevels.length) {
-      return toast.error(isOsd ? "Choisissez au moins un niveau d'examen" : "Choisissez au moins un niveau");
-    }
-    if (!selectedModules.length) {
-      return toast.error("Choisissez l'examen complet ou au moins une épreuve au choix");
-    }
-    const prepWithoutExam = selectedPrepCourses.filter((code) => {
-      const level = pricings.find((p) => p.code === code)?.level;
-      return level && !selectedLevels.includes(level);
-    });
-    if (prepWithoutExam.length) {
-      return toast.error("Un cours préparatoire est coché sans épreuve du même niveau. Décochez-le, ou ajoutez l'épreuve.");
+    const dossierLevels = Array.from(new Set(
+      [...selectedModules, ...selectedPrepCourses]
+        .map((code) => pricings.find((x) => x.code === code)?.level)
+        .filter(Boolean)
+    ));
+    if (!dossierLevels.length) {
+      return toast.error("Choisissez une épreuve ou un cours préparatoire");
     }
     if (!file) return toast.error("Importez votre pièce d'identité");
     setLoading(true);
@@ -194,7 +182,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
       const data = new FormData();
       Object.keys(formData).forEach((k) => data.append(k, formData[k] || ""));
       data.append("document", documentBase64);
-      data.append("selectedLevels", JSON.stringify(selectedLevels));
+      data.append("selectedLevels", JSON.stringify(dossierLevels));
       data.append("selectedModules", JSON.stringify(selectedModules));
       data.append("selectedPrepCourses", JSON.stringify(selectedPrepCourses));
       data.append("customData", JSON.stringify({ ...customData, ...base64CustomFiles }));
@@ -524,7 +512,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                   <h4 className="text-sm font-bold text-[#003366]">Cours préparatoires</h4>
                 </div>
                 <p className="text-xs text-gray-600 mb-4">
-                  Non obligatoire : le dossier peut être envoyé sans cours préparatoire. Un seul choix par niveau.
+                  Indépendant de l&apos;examen : un cours préparatoire peut être envoyé seul. Un seul choix par niveau.
                   Externe : étudiants qui ne suivent pas les cours réguliers du centre de formation.
                   Interne : étudiants inscrits aux cours réguliers du centre de formation.
                 </p>
