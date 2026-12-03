@@ -232,7 +232,7 @@ export async function sendInscriptionSummaryEmail(summary, pdfBuffer) {
     `,
     attachments: [
       {
-        filename: `Recap_Inscription_${String(summary.lastName || "SMD").replace(/[^\w\-]+/g, "_")}.pdf`,
+        filename: `Recap_Inscription_${String(summary.lastName || "SMD").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\-]+/g, "_")}.pdf`,
         content: pdfBuffer,
         contentType: "application/pdf",
       },

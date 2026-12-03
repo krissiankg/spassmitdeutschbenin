@@ -47,6 +47,10 @@ export async function POST(req) {
       return NextResponse.json({ error: "Champs obligatoires manquants" }, { status: 400 });
     }
 
+    if (formType !== "SIMPLE" && formType !== "OSD") {
+      return NextResponse.json({ error: "Type de formulaire invalide" }, { status: 400 });
+    }
+
     const formSettings = await prisma.formSettings.findUnique({ where: { id: "global" } });
     if (formSettings && !formSettings.isOpen) {
       return NextResponse.json({ error: "Les inscriptions sont fermées" }, { status: 403 });
@@ -62,14 +66,16 @@ export async function POST(req) {
     if (!sessionExists) {
         return NextResponse.json({ error: "Session invalide" }, { status: 400 });
     }
-    if (sessionExists.level && sessionExists.level !== "MULTI") {
-      const invalidLevels = selectedLevels.filter((lvl) => lvl !== sessionExists.level);
-      if (invalidLevels.length) {
-        return NextResponse.json(
-          { error: `Cette session n'accepte que le niveau ${sessionExists.level}` },
-          { status: 400 }
-        );
-      }
+    if (!(formSettings?.activeSessions ?? []).includes(sessionId)) {
+      return NextResponse.json({ error: "Cette session n'est pas ouverte aux inscriptions" }, { status: 403 });
+    }
+    const { isSessionLevelAllowed } = await import("@/lib/inscription-pricing");
+    const invalidLevels = selectedLevels.filter((lvl) => !isSessionLevelAllowed(sessionExists.level, lvl));
+    if (invalidLevels.length) {
+      return NextResponse.json(
+        { error: `Cette session n'accepte que le niveau ${sessionExists.level}` },
+        { status: 400 }
+      );
     }
 
     // Handle document upload once for all candidates
@@ -170,6 +176,7 @@ export async function POST(req) {
     }
     const { sendRegistrationEmail, sendInscriptionSummaryEmail } = await import("@/lib/email");
     const { resolvePricingLines, isExamenCompletSelected, computeBasketTotal } = await import("@/lib/inscription-pricing");
+    // isSessionLevelAllowed déjà importé plus haut pour la validation session
     const { generateInscriptionSummaryBuffer } = await import("@/lib/pdf-inscription");
     const bcrypt = await import("bcryptjs");
 
@@ -269,23 +276,22 @@ export async function POST(req) {
       sessionId,
       sessionTitle,
       dossiers,
-      totalAmount: computeBasketTotal(pricings, selectedModules, selectedPrepCourses),
+      // Total = sommes des dossiers persistés (codes hors niveaux sélectionnés exclus)
+      totalAmount: dossiers.reduce((sum, d) => sum + (d.totalAmount || 0), 0),
       createdIds,
       lmsEmailSent,
       pdfEmailed: false,
     };
 
     // PDF récapitulatif → étudiant uniquement (pas d'emails équipe inventés ici).
-    // Envoi fire-and-forget pour ne pas bloquer la réponse HTTP sur SMTP.
+    // Await SMTP pour que pdfEmailed reflète le résultat réel.
     if (email) {
       try {
         const pdfBuffer = await generateInscriptionSummaryBuffer(summary);
-        summary.pdfEmailed = true;
-        void sendInscriptionSummaryEmail(summary, pdfBuffer).catch((e) => {
-          console.error("Erreur envoi PDF récapitulatif étudiant:", e);
-        });
+        const pdfSent = await sendInscriptionSummaryEmail(summary, pdfBuffer);
+        summary.pdfEmailed = !!pdfSent;
       } catch (e) {
-        console.error("Erreur génération PDF récapitulatif étudiant:", e);
+        console.error("Erreur génération/envoi PDF récapitulatif étudiant:", e);
         summary.pdfEmailed = false;
       }
     }
