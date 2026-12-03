@@ -207,6 +207,7 @@ model FormSettings {
   activeSessions   String[] @default([])
   simpleFormActive Boolean  @default(true)  // Formulaire cours réguliers
   osdFormActive    Boolean  @default(false) // Formulaire examens ÖSD
+  siteMaintenance  Boolean  @default(false) // Bouton admin : ferme le site public
 }
 
 model FormField {

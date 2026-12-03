@@ -27,7 +27,7 @@ export const CookieConsent = () => {
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
-          className="fixed bottom-4 left-4 right-4 z-[9999] md:bottom-6 md:right-6 md:left-auto md:max-w-sm"
+          className="fixed top-4 left-4 right-4 z-[40] md:top-6 md:right-6 md:left-auto md:max-w-sm"
         >
           <div className="bg-white dark:bg-[#1A1A1A] rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-blue-900/10 border border-gray-100 dark:border-gray-800 p-5 md:p-6 relative overflow-hidden pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:pb-6">
             {/* Background pattern - Hidden on mobile for clarity */}

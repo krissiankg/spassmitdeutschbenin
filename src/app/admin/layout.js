@@ -24,6 +24,7 @@ import {
   Tags
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import SiteMaintenanceSwitch from "@/components/admin/SiteMaintenanceSwitch";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { useSession, signOut } from "next-auth/react";
@@ -279,6 +280,7 @@ export default function AdminLayout({ children }) {
       </nav>
 
       <div className="p-4 border-t border-gray-50 dark:border-gray-800">
+        {!isCollapsedMode && <SiteMaintenanceSwitch />}
         <div className={cn("bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-3 mb-4 flex items-center border border-gray-100 dark:border-gray-700", isCollapsedMode ? "justify-center" : "gap-3")}>
           <div className="w-10 h-10 min-w-[40px] rounded-full bg-blue-100 dark:bg-[#121212] flex items-center justify-center text-[#003366] dark:text-gray-300 font-bold uppercase">
             {session.user.name?.substring(0, 2) || "AD"}

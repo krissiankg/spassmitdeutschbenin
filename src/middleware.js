@@ -11,10 +11,26 @@ async function staffSessionAllowed(request, pathname) {
   return isAdminPrincipal(token);
 }
 
+async function siteClosedByAdmin(request) {
+  try {
+    const statusUrl = new URL("/api/site-status", request.url);
+    const res = await fetch(statusUrl, { cache: "no-store" });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return data?.maintenance === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
-  if (isMaintenanceMode()) {
+  if (pathname === "/api/site-status") {
+    return NextResponse.next();
+  }
+
+  if (isMaintenanceMode() || await siteClosedByAdmin(request)) {
     const allowed = isAdminPath(pathname) || isInscriptionPreviewPath(pathname) || await staffSessionAllowed(request, pathname);
     if (!allowed) {
       if (pathname.startsWith('/api/')) {

@@ -14,7 +14,6 @@ import {
   getSpecialModulesForLevel,
   isExamenCompletSelected,
   isSessionLevelAllowed,
-  NON_COMPLET_MODULE_CODES,
   sessionOffersAllLevels,
 } from "@/lib/inscription-pricing";
 
@@ -87,20 +86,13 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
 
   const toggleExamenComplet = (lvl) => {
     const standards = getStandardModulesForLevel(pricings, lvl).map((p) => p.code);
-    const specials = getSpecialModulesForLevel(pricings, lvl).map((p) => p.code);
     const alreadyComplet = isExamenCompletSelected(pricings, lvl, selectedModules);
 
     let next;
     if (alreadyComplet) {
-      next = selectedModules.filter(
-        (c) => !standards.includes(c) && !specials.includes(c)
-      );
+      next = selectedModules.filter((c) => !standards.includes(c));
     } else {
-      // Complet = modules standard uniquement ; retire NUR SCHREIBEN / options spéciales
-      next = selectedModules.filter((c) => {
-        const p = pricings.find((x) => x.code === c);
-        return !(p?.level === lvl && p.category === "MODULE");
-      });
+      next = selectedModules.filter((c) => !standards.includes(c));
       next = Array.from(new Set([...next, ...standards]));
     }
     setSelectedModules(next);
@@ -110,26 +102,9 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
   const toggleMod = (code) => {
     const pricing = pricings.find((p) => p.code === code);
     if (!pricing) return;
-    const lvl = pricing.level;
-    const isSpecial = NON_COMPLET_MODULE_CODES.has(code);
-
-    let next;
-    if (selectedModules.includes(code)) {
-      next = selectedModules.filter((x) => x !== code);
-    } else if (isSpecial) {
-      // NUR SCHREIBEN : exclusif des autres modules du même niveau
-      next = selectedModules.filter((c) => {
-        const p = pricings.find((x) => x.code === c);
-        return !(p?.level === lvl && p.category === "MODULE");
-      });
-      next = [...next, code];
-    } else {
-      // Épreuve classique : retire les options spéciales du niveau
-      next = selectedModules.filter(
-        (c) => !(NON_COMPLET_MODULE_CODES.has(c) && pricings.find((x) => x.code === c)?.level === lvl)
-      );
-      next = [...next, code];
-    }
+    const next = selectedModules.includes(code)
+      ? selectedModules.filter((x) => x !== code)
+      : [...selectedModules, code];
     setSelectedModules(next);
     syncLevelsFromModules(next);
   };
@@ -468,7 +443,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                   <h4 className="text-sm font-bold text-[#003366]">Épreuves au choix</h4>
                 </div>
                 <p className="text-xs text-gray-600">
-                  Alternative au forfait : cochez seulement les épreuves voulues. NUR SCHREIBEN fait partie des modules du niveau B1.
+                  Alternative au forfait : cochez les épreuves voulues. NUR SCHREIBEN fait partie du niveau B1 et se combine avec les autres épreuves.
                 </p>
               </div>
               {levelPricings.map((lvlRow) => {
