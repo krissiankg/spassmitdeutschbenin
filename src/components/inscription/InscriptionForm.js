@@ -452,7 +452,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                     >
                       <input
                         type="checkbox"
-                        className={`w-5 h-5 mt-0.5 ${isOsd ? "accent-amber-500" : "accent-[#003366]"}`}
+                        className={`w-5 h-5 mt-0.5 ${isOsd ? "accent-[#D4AF37]" : "accent-[#003366]"}`}
                         checked={checked}
                         onChange={() => toggleExamenComplet(lvl.level)}
                       />

@@ -1,11 +1,22 @@
+import { getToken } from 'next-auth/jwt';
 import { NextResponse } from 'next/server';
-import { isAdminPath, isMaintenanceMode } from '@/lib/maintenance';
+import { isAdminPath, isAdminPrincipal, isAdminSessionApi, isMaintenanceMode } from '@/lib/maintenance';
 
-export function middleware(request) {
+async function staffSessionAllowed(request, pathname) {
+  if (!isAdminSessionApi(pathname)) return false;
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET,
+  });
+  return isAdminPrincipal(token);
+}
+
+export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
   if (isMaintenanceMode()) {
-    if (!isAdminPath(pathname)) {
+    const allowed = isAdminPath(pathname) || await staffSessionAllowed(request, pathname);
+    if (!allowed) {
       if (pathname.startsWith('/api/')) {
         return NextResponse.json(
           { error: "Le site est en maintenance. Merci de réessayer plus tard." },

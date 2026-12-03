@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthSession } from "@/lib/auth";
+import { rejectStudentDuringMaintenance } from "@/lib/maintenance-guard";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -10,6 +11,8 @@ export async function GET(request) {
   if (!session) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
+  const closed = rejectStudentDuringMaintenance(session);
+  if (closed) return closed;
 
   const userId = session.user.id;
   const userType = session.user.userType;
