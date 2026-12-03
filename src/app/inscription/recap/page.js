@@ -24,7 +24,7 @@ export default function InscriptionRecapPage() {
     if (!summary) return;
     try {
       const { downloadInscriptionSummaryPdf } = await import("@/lib/pdf-inscription");
-      downloadInscriptionSummaryPdf(summary);
+      await downloadInscriptionSummaryPdf(summary);
     } catch (err) {
       console.error(err);
       toast.error("Impossible de générer le PDF. Réessayez.");
