@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { getAuthSession } from "@/lib/auth";
+import { rejectStudentDuringMaintenance } from "@/lib/maintenance-guard";
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,8 @@ export async function POST(req) {
     if (!session) {
       return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
     }
+    const closed = rejectStudentDuringMaintenance(session);
+    if (closed) return closed;
 
     const formData = await req.formData();
     const file = formData.get("file");

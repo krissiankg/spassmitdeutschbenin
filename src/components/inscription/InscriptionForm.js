@@ -442,19 +442,23 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                       key={lvl.id}
                       className={`flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
                         checked
-                          ? "border-[#003366] bg-white shadow-sm"
-                          : "border-transparent bg-white/80 hover:border-[#003366]/30"
+                          ? isOsd
+                            ? "border-[#D4AF37] bg-white shadow-sm"
+                            : "border-[#003366] bg-white shadow-sm"
+                          : isOsd
+                            ? "border-transparent bg-white/80 hover:border-[#D4AF37]/40"
+                            : "border-transparent bg-white/80 hover:border-[#003366]/30"
                       }`}
                     >
                       <input
                         type="checkbox"
-                        className="w-5 h-5 mt-0.5 accent-[#003366]"
+                        className={`w-5 h-5 mt-0.5 ${isOsd ? "accent-[#D4AF37]" : "accent-[#003366]"}`}
                         checked={checked}
                         onChange={() => toggleExamenComplet(lvl.level)}
                       />
                       <span className="text-gray-800">
                         <span className="block font-bold">{lvl.label}</span>
-                        <span className="block text-xs font-bold text-[#003366] mt-0.5">{lvl.price.toLocaleString("fr-FR")} FCFA</span>
+                        <span className={`block text-xs font-bold mt-0.5 ${isOsd ? "text-amber-700" : "text-[#003366]"}`}>{lvl.price.toLocaleString("fr-FR")} FCFA</span>
                         {included && <span className="block text-xs text-gray-500 mt-1">Inclut : {included}</span>}
                       </span>
                     </label>

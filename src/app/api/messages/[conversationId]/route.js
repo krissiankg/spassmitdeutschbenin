@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getAuthSession } from "@/lib/auth";
+import { rejectStudentDuringMaintenance } from "@/lib/maintenance-guard";
 
 export async function GET(req, { params }) {
   const session = await getAuthSession();
   if (!session) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
+  const closed = rejectStudentDuringMaintenance(session);
+  if (closed) return closed;
 
   const { conversationId } = params;
   const userId = session.user.id;
@@ -65,6 +68,8 @@ export async function POST(req, { params }) {
   if (!session) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
+  const closed = rejectStudentDuringMaintenance(session);
+  if (closed) return closed;
 
   const { conversationId } = params;
   const { content, attachmentUrl, attachmentType, attachmentName } = await req.json();

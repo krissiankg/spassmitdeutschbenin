@@ -50,14 +50,15 @@ async function main() {
   for (const item of pricingData) {
     await prisma.pricing.upsert({
       where: { code: item.code },
-      update: { price: item.price, label: item.label, category: item.category, level: item.level, isActive: true },
+      update: { price: item.price, label: item.label, category: item.category, level: item.level },
       create: item,
     });
   }
 
-  // Doublon saisi à la main (code « NUR SCHREIBEN »). Le module canonique est B1_NUR_SCHREIBEN.
-  await prisma.pricing.deleteMany({
-    where: { code: 'NUR SCHREIBEN' },
+  // Henry : réafficher uniquement les prépas interne B1 et B2. Ne pas réactiver le reste.
+  await prisma.pricing.updateMany({
+    where: { code: { in: ['PREP_B1_INT', 'PREP_B2_INT'] } },
+    data: { isActive: true },
   });
 
   console.log("Pricing Seeding Complete!");
