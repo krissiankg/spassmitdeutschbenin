@@ -480,7 +480,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                   <h4 className="text-sm font-bold text-[#003366]">Épreuves au choix</h4>
                 </div>
                 <p className="text-xs text-gray-600">
-                  Alternative au forfait : cochez seulement les épreuves voulues. Pour B1, « NUR SCHREIBEN » est une option à part et ne se combine pas avec les autres épreuves B1.
+                  Alternative au forfait : cochez seulement les épreuves voulues. NUR SCHREIBEN fait partie des modules du niveau B1.
                 </p>
               </div>
               {levelPricings.map((lvlRow) => {
@@ -497,7 +497,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                       Niveau {lvlCode}
                     </h5>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {mods.map((m) => (
+                      {[...mods, ...specials].map((m) => (
                         <label key={m.id} className="flex items-center gap-3 p-3 bg-amber-50/40 rounded-xl border border-amber-100 cursor-pointer hover:bg-amber-50">
                           <input
                             type="checkbox"
@@ -512,27 +512,6 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                         </label>
                       ))}
                     </div>
-                    {specials.length > 0 && (
-                      <div className="mt-4 pt-4 border-t border-dashed border-amber-200">
-                        <p className="text-xs font-bold text-amber-800 mb-2">Hors examen complet</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {specials.map((m) => (
-                            <label key={m.id} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-amber-300 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                className="w-4 h-4 accent-amber-600"
-                                checked={selectedModules.includes(m.code)}
-                                onChange={() => toggleMod(m.code)}
-                              />
-                              <span className="text-sm font-medium text-gray-800">
-                                {m.label}
-                                <span className="text-xs text-amber-700 font-bold block">{m.price.toLocaleString("fr-FR")} FCFA</span>
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </motion.div>
                 );
               })}
@@ -545,7 +524,9 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                   <h4 className="text-sm font-bold text-[#003366]">Cours préparatoires</h4>
                 </div>
                 <p className="text-xs text-gray-600 mb-4">
-                  Non obligatoire : le dossier peut être envoyé sans cours préparatoire. Un seul choix par niveau, interne ou externe.
+                  Non obligatoire : le dossier peut être envoyé sans cours préparatoire. Un seul choix par niveau.
+                  Externe : étudiants qui ne suivent pas les cours réguliers de l&apos;institut.
+                  Interne : étudiants inscrits aux cours réguliers de l&apos;institut.
                 </p>
                 <div className="space-y-4">
                   {offeredLevels.map((lvlCode) => {
@@ -555,7 +536,10 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                       <div key={`prep_${lvlCode}`}>
                         <h5 className="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Niveau {lvlCode}</h5>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {rows.map((p) => {
+                          {[...rows].sort((a, b) => {
+                            const interne = (p) => /interne/i.test(p.label) || /_INT$/.test(p.code);
+                            return Number(interne(a)) - Number(interne(b));
+                          }).map((p) => {
                             const isInterne = /interne/i.test(p.label) || /_INT$/.test(p.code);
                             return (
                               <label
