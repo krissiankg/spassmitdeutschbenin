@@ -15,6 +15,7 @@ import {
   isExamenCompletSelected,
   isSessionLevelAllowed,
   NON_COMPLET_MODULE_CODES,
+  sessionOffersAllLevels,
 } from "@/lib/inscription-pricing";
 
 const SUMMARY_STORAGE_KEY = "inscriptionSummary";
@@ -102,7 +103,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
         (c) => !standards.includes(c) && !specials.includes(c)
       );
     } else {
-      // Complet = modules standard uniquement ; retire Nur Schreiben / options spéciales
+      // Complet = modules standard uniquement ; retire NUR SCHREIBEN / options spéciales
       next = selectedModules.filter((c) => {
         const p = pricings.find((x) => x.code === c);
         return !(p?.level === lvl && p.category === "MODULE");
@@ -123,7 +124,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     if (selectedModules.includes(code)) {
       next = selectedModules.filter((x) => x !== code);
     } else if (isSpecial) {
-      // Nur Schreiben : exclusif des autres modules du même niveau
+      // NUR SCHREIBEN : exclusif des autres modules du même niveau
       next = selectedModules.filter((c) => {
         const p = pricings.find((x) => x.code === c);
         return !(p?.level === lvl && p.category === "MODULE");
@@ -172,6 +173,13 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     }
     if (!selectedModules.length) {
       return toast.error("Choisissez l'examen complet ou au moins une épreuve au choix");
+    }
+    const prepWithoutExam = selectedPrepCourses.filter((code) => {
+      const level = pricings.find((p) => p.code === code)?.level;
+      return level && !selectedLevels.includes(level);
+    });
+    if (prepWithoutExam.length) {
+      return toast.error("Un cours préparatoire est coché sans épreuve du même niveau. Décochez-le, ou ajoutez l'épreuve.");
     }
     if (!file) return toast.error("Importez votre pièce d'identité");
     setLoading(true);
@@ -237,13 +245,14 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
   }
 
   const selectedSession = sessions.find((s) => s.id === formData.sessionId);
-  const levelPricings = pricings.filter((p) => {
-    if (p.category !== "LEVEL") return false;
-    return isSessionLevelAllowed(selectedSession?.level, p.level);
-  });
-  const prepPricings = pricings.filter(
-    (p) => p.category === "PREP_COURSE" && selectedLevels.includes(p.level)
-  );
+  const levelOrder = ["A1", "A2", "B1", "B2"];
+  const levelPricings = pricings
+    .filter((p) => p.category === "LEVEL" && isSessionLevelAllowed(selectedSession?.level, p.level))
+    .sort((a, b) => levelOrder.indexOf(a.level) - levelOrder.indexOf(b.level));
+  const offeredLevels = levelPricings.map((p) => p.level);
+  const prepPricings = pricings
+    .filter((p) => p.category === "PREP_COURSE" && offeredLevels.includes(p.level))
+    .sort((a, b) => levelOrder.indexOf(a.level) - levelOrder.indexOf(b.level));
   const accent = isOsd ? "#D4AF37" : "#003366";
   const input = `w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 outline-none ${isOsd ? "focus:ring-[#D4AF37]" : "focus:ring-[#003366]"}`;
   const pageBg = isOsd ? "bg-amber-50/20" : "bg-gray-50";
@@ -390,13 +399,19 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                   const nextSessionId = e.target.value;
                   const nextSession = sessions.find((s) => s.id === nextSessionId);
                   setFormData({ ...formData, sessionId: nextSessionId });
-                  if (nextSession?.level && nextSession.level !== "MULTI") {
+                  if (nextSession && !sessionOffersAllLevels(nextSession.level)) {
                     const nextModules = selectedModules.filter((code) => {
                       const p = pricings.find((x) => x.code === code);
-                      return p?.level === nextSession.level;
+                      return p && isSessionLevelAllowed(nextSession.level, p.level);
                     });
                     setSelectedModules(nextModules);
                     syncLevelsFromModules(nextModules);
+                    setSelectedPrepCourses((prev) =>
+                      prev.filter((code) => {
+                        const p = pricings.find((x) => x.code === code);
+                        return p && isSessionLevelAllowed(nextSession.level, p.level);
+                      })
+                    );
                   }
                 }}
                 className={`w-full px-4 py-3 bg-white border rounded-xl outline-none shadow-sm ${isOsd ? "border-amber-200 focus:ring-2 focus:ring-[#D4AF37]" : "border-gray-200 focus:ring-2 focus:ring-[#003366]"}`}
@@ -404,42 +419,43 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                 <option value="">{isOsd ? "Sélectionnez une session ÖSD disponible" : "Sélectionnez une session disponible"}</option>
                 {sessions.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.title} ({s.level === "MULTI" ? "Multi-niveaux" : s.level})
+                    {s.title} ({sessionOffersAllLevels(s.level) && String(s.level).toUpperCase().startsWith("MULTI") ? "Multi-niveaux" : s.level})
                   </option>
                 ))}
               </select>
             </div>
 
-            <div>
-              <h4 className="text-sm font-bold text-[#003366] mb-2">Examen complet</h4>
-              <p className="text-xs text-gray-500 mb-3">
-                Cochez un niveau pour sélectionner automatiquement toutes les épreuves de l&apos;examen complet. Le montant affiché est le tarif examen (hors préparatoire).
+            <div className="rounded-2xl border-2 border-[#003366]/30 bg-blue-50/40 p-5">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="text-[10px] font-black uppercase tracking-widest bg-[#003366] text-white px-2 py-1 rounded">Forfait</span>
+                <h4 className="text-sm font-bold text-[#003366]">Examen complet</h4>
+              </div>
+              <p className="text-xs text-gray-600 mb-4">
+                Un seul choix par niveau : toutes les épreuves de ce niveau sont incluses. Le montant est le tarif de l&apos;examen, sans cours préparatoire.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {levelPricings.map((lvl) => {
                   const checked = isExamenCompletSelected(pricings, lvl.level, selectedModules);
+                  const included = getStandardModulesForLevel(pricings, lvl.level).map((m) => m.label).join(", ");
                   return (
                     <label
                       key={lvl.id}
-                      className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                      className={`flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
                         checked
-                          ? isOsd
-                            ? "border-[#D4AF37] bg-amber-50/50"
-                            : "border-[#003366] bg-blue-50/30"
-                          : "border-gray-100 hover:border-gray-200 bg-white"
+                          ? "border-[#003366] bg-white shadow-sm"
+                          : "border-transparent bg-white/80 hover:border-[#003366]/30"
                       }`}
                     >
                       <input
                         type="checkbox"
-                        className={`w-5 h-5 ${isOsd ? "accent-amber-500" : "accent-[#003366]"}`}
+                        className="w-5 h-5 mt-0.5 accent-[#003366]"
                         checked={checked}
                         onChange={() => toggleExamenComplet(lvl.level)}
                       />
-                      <span className="font-bold text-gray-800">
-                        {lvl.label}
-                        <span className={`text-xs font-bold ml-1 ${isOsd ? "text-amber-600" : "text-gray-500 font-normal"}`}>
-                          — {lvl.price.toLocaleString("fr-FR")} FCFA
-                        </span>
+                      <span className="text-gray-800">
+                        <span className="block font-bold">{lvl.label}</span>
+                        <span className="block text-xs font-bold text-[#003366] mt-0.5">{lvl.price.toLocaleString("fr-FR")} FCFA</span>
+                        {included && <span className="block text-xs text-gray-500 mt-1">Inclut : {included}</span>}
                       </span>
                     </label>
                   );
@@ -447,12 +463,20 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               </div>
             </div>
 
-            {/* Épreuves au choix — visibles par niveau */}
-            <div className="space-y-4">
+            <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-gray-400">
+              <span className="flex-1 h-px bg-gray-200" />
+              ou, à la place
+              <span className="flex-1 h-px bg-gray-200" />
+            </div>
+
+            <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/30 p-5 space-y-4">
               <div>
-                <h4 className="text-sm font-bold text-[#003366] mb-1">Épreuves au choix</h4>
-                <p className="text-xs text-gray-500 mb-3">
-                  Sélectionnez uniquement les épreuves souhaitées (alternative à l&apos;examen complet). Pour B1, « Nur Schreiben » est une option séparée (hors examen complet).
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="text-[10px] font-black uppercase tracking-widest bg-amber-500 text-white px-2 py-1 rounded">À la carte</span>
+                  <h4 className="text-sm font-bold text-[#003366]">Épreuves au choix</h4>
+                </div>
+                <p className="text-xs text-gray-600">
+                  Alternative au forfait : cochez seulement les épreuves voulues. Pour B1, « NUR SCHREIBEN » est une option à part et ne se combine pas avec les autres épreuves B1.
                 </p>
               </div>
               {levelPricings.map((lvlRow) => {
@@ -462,15 +486,15 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                 return (
                   <motion.div
                     key={`epreuves_${lvlCode}`}
-                    className={`p-6 rounded-2xl border ${isOsd ? "bg-amber-50/30 border-amber-100" : "bg-gray-50 border-gray-100"}`}
+                    className="p-4 rounded-xl border border-amber-100 bg-white"
                   >
-                    <h5 className="font-bold text-[#003366] flex items-center gap-2 mb-4">
+                    <h5 className="font-bold text-[#003366] flex items-center gap-2 mb-3">
                       <PlusCircle size={16} className="text-[#D4AF37]" />
-                      Épreuves — niveau {lvlCode}
+                      Niveau {lvlCode}
                     </h5>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {mods.map((m) => (
-                        <label key={m.id} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
+                        <label key={m.id} className="flex items-center gap-3 p-3 bg-amber-50/40 rounded-xl border border-amber-100 cursor-pointer hover:bg-amber-50">
                           <input
                             type="checkbox"
                             className="w-4 h-4 accent-[#D4AF37]"
@@ -479,17 +503,17 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                           />
                           <span className="text-sm font-medium text-gray-700">
                             {m.label}
-                            <span className="text-xs text-amber-600 font-bold block">{m.price.toLocaleString("fr-FR")} FCFA</span>
+                            <span className="text-xs text-amber-700 font-bold block">{m.price.toLocaleString("fr-FR")} FCFA</span>
                           </span>
                         </label>
                       ))}
                     </div>
                     {specials.length > 0 && (
                       <div className="mt-4 pt-4 border-t border-dashed border-amber-200">
-                        <p className="text-xs font-bold text-amber-800 mb-2">Option spéciale (hors examen complet)</p>
+                        <p className="text-xs font-bold text-amber-800 mb-2">Hors examen complet</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {specials.map((m) => (
-                            <label key={m.id} className="flex items-center gap-3 p-3 bg-amber-50 rounded-xl border border-amber-200 cursor-pointer">
+                            <label key={m.id} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-amber-300 cursor-pointer">
                               <input
                                 type="checkbox"
                                 className="w-4 h-4 accent-amber-600"
@@ -510,38 +534,52 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               })}
             </div>
 
-            {selectedLevels.length > 0 && prepPricings.length > 0 && (
-              <div>
-                <h4 className="text-sm font-bold text-[#003366] mb-1">Cours préparatoires</h4>
-                <p className="text-xs text-gray-500 mb-3">
-                  Un seul choix par niveau : <strong>interne</strong> ou <strong>externe</strong>, uniquement pour les niveaux d&apos;examen sélectionnés.
+            {prepPricings.length > 0 && (
+              <div className="rounded-2xl border-2 border-dashed border-gray-300 bg-white p-5">
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="text-[10px] font-black uppercase tracking-widest bg-gray-200 text-gray-700 px-2 py-1 rounded">Facultatif</span>
+                  <h4 className="text-sm font-bold text-[#003366]">Cours préparatoires</h4>
+                </div>
+                <p className="text-xs text-gray-600 mb-4">
+                  Non obligatoire : le dossier peut être envoyé sans cours préparatoire. Un seul choix par niveau, interne ou externe.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {prepPricings.map((p) => {
-                    const isInterne = /interne/i.test(p.label) || /_INT$/.test(p.code);
+                <div className="space-y-4">
+                  {offeredLevels.map((lvlCode) => {
+                    const rows = prepPricings.filter((p) => p.level === lvlCode);
+                    if (!rows.length) return null;
                     return (
-                      <label
-                        key={p.id}
-                        className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                          selectedPrepCourses.includes(p.code)
-                            ? "border-amber-500 bg-amber-50/50"
-                            : "border-gray-100 hover:border-gray-200 bg-white"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          className="w-5 h-5 accent-amber-500"
-                          checked={selectedPrepCourses.includes(p.code)}
-                          onChange={() => togglePrep(p.code)}
-                        />
-                        <span className="font-bold text-gray-800">
-                          <span className={`inline-block text-[10px] uppercase tracking-wide px-2 py-0.5 rounded mb-1 ${isInterne ? "bg-blue-100 text-blue-800" : "bg-violet-100 text-violet-800"}`}>
-                            {isInterne ? "Interne" : "Externe"}
-                          </span>
-                          <span className="block">{p.label}</span>
-                          <span className="text-xs text-amber-600 font-bold block mt-1">{p.price.toLocaleString("fr-FR")} FCFA</span>
-                        </span>
-                      </label>
+                      <div key={`prep_${lvlCode}`}>
+                        <h5 className="text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Niveau {lvlCode}</h5>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {rows.map((p) => {
+                            const isInterne = /interne/i.test(p.label) || /_INT$/.test(p.code);
+                            return (
+                              <label
+                                key={p.id}
+                                className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                                  selectedPrepCourses.includes(p.code)
+                                    ? "border-amber-500 bg-amber-50/50"
+                                    : "border-gray-100 hover:border-gray-200 bg-gray-50"
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  className="w-5 h-5 accent-amber-500"
+                                  checked={selectedPrepCourses.includes(p.code)}
+                                  onChange={() => togglePrep(p.code)}
+                                />
+                                <span className="font-bold text-gray-800">
+                                  <span className={`inline-block text-[10px] uppercase tracking-wide px-2 py-0.5 rounded mb-1 ${isInterne ? "bg-blue-100 text-blue-800" : "bg-violet-100 text-violet-800"}`}>
+                                    {isInterne ? "Interne" : "Externe"}
+                                  </span>
+                                  <span className="block">{p.label}</span>
+                                  <span className="text-xs text-amber-600 font-bold block mt-1">{p.price.toLocaleString("fr-FR")} FCFA</span>
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
                     );
                   })}
                 </div>

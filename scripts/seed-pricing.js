@@ -4,7 +4,7 @@ const prisma = new PrismaClient();
 /**
  * Tarifs officiels (FCFA) — examen + préparatoire
  * Totaux « Examen complet » = somme des épreuves standard du niveau.
- * B1 : Lesen/Hören/Schreiben/Sprechen à 24 500 ; option séparée « Nur Schreiben » à 35 000.
+ * B1 : Lesen/Hören/Schreiben/Sprechen à 24 500 ; option séparée « NUR SCHREIBEN » à 35 000.
  */
 const pricingData = [
   // Examen complet (raccourci UI — le total réel reste modules + prep)
@@ -27,7 +27,7 @@ const pricingData = [
   { code: 'B1_SCHREIBEN', category: 'MODULE', label: 'Schreiben', price: 24500, level: 'B1' },
   { code: 'B1_SPRECHEN', category: 'MODULE', label: 'Sprechen', price: 24500, level: 'B1' },
   // Option B1 spéciale (hors examen complet)
-  { code: 'B1_NUR_SCHREIBEN', category: 'MODULE', label: 'Nur Schreiben', price: 35000, level: 'B1' },
+  { code: 'B1_NUR_SCHREIBEN', category: 'MODULE', label: 'NUR SCHREIBEN', price: 35000, level: 'B1' },
 
   // Épreuves au choix — B2
   { code: 'B2_ECRIT', category: 'MODULE', label: 'Écrit', price: 80000, level: 'B2' },
@@ -50,10 +50,15 @@ async function main() {
   for (const item of pricingData) {
     await prisma.pricing.upsert({
       where: { code: item.code },
-      update: { price: item.price, label: item.label, category: item.category, level: item.level },
+      update: { price: item.price, label: item.label, category: item.category, level: item.level, isActive: true },
       create: item,
     });
   }
+
+  // Doublon saisi à la main (code « NUR SCHREIBEN »). Le module canonique est B1_NUR_SCHREIBEN.
+  await prisma.pricing.deleteMany({
+    where: { code: 'NUR SCHREIBEN' },
+  });
 
   console.log("Pricing Seeding Complete!");
 }

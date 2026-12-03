@@ -45,6 +45,7 @@ const Navbar = () => {
         <div className="hidden md:flex items-center space-x-3 lg:space-x-4 ml-auto">
           <Link href="https://www.spassmitdeutschbenin.com/" target="_blank" className="text-[#003366] font-bold dark:text-[#D4AF37] hover:underline transition-colors text-xs lg:text-sm whitespace-nowrap">{t("common.officialSite")}</Link>
           <div className="hidden lg:block h-4 w-px bg-gray-200 dark:bg-gray-800"></div>
+          <Link href="/inscription" className="hidden lg:block text-gray-600 dark:text-gray-300 hover:text-[#003366] dark:hover:text-white transition-colors whitespace-nowrap text-sm">{t("common.inscription")}</Link>
           <Link href="#how-it-works" className="hidden lg:block text-gray-600 dark:text-gray-300 hover:text-[#003366] dark:hover:text-white transition-colors whitespace-nowrap text-sm">{t("public.howItWorks.title")}</Link>
           <Link href="#faq" className="hidden xl:block text-gray-600 dark:text-gray-300 hover:text-[#003366] dark:hover:text-white transition-colors whitespace-nowrap text-sm">{t("public.faq.title")}</Link>
           <ThemeToggle />
@@ -80,6 +81,14 @@ const Navbar = () => {
           {t("common.officialSite")}
         </Link>
         
+        <Link 
+          href="/inscription"
+          onClick={() => setMobileMenuOpen(false)}
+          className="text-center text-[#003366] dark:text-[#D4AF37] font-bold border-2 border-[#003366] dark:border-[#D4AF37] py-4 rounded-xl"
+        >
+          {t("common.inscription")}
+        </Link>
+
         <Link 
           href="/consultation"
           onClick={() => setMobileMenuOpen(false)}
@@ -164,9 +173,12 @@ export default function HomePage() {
               <p className="text-xl text-gray-600 dark:text-gray-300 mb-10 leading-relaxed">
                 {t("public.hero.subtitle")}
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
                 <Link href="/consultation" className="btn-primary w-full sm:w-auto text-lg px-8 py-4 flex items-center justify-center gap-2 shadow-xl shadow-blue-900/10">
                   {t("public.hero.ctaResults")} <Search size={20} />
+                </Link>
+                <Link href="/inscription" className="btn-secondary w-full sm:w-auto text-lg px-8 py-4 flex items-center justify-center gap-2 border-2 border-[#003366] text-[#003366] hover:bg-blue-50 transition-all">
+                  {t("common.inscription")} <ArrowRight size={20} />
                 </Link>
                 <Link href="https://www.spassmitdeutschbenin.com/" target="_blank" className="btn-secondary w-full sm:w-auto text-lg px-8 py-4 flex items-center justify-center gap-2 border-2 border-[#003366] text-[#003366] hover:bg-blue-50 transition-all">
                   {t("public.hero.ctaMainSite")} <ArrowRight size={20} />

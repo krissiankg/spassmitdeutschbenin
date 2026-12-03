@@ -53,7 +53,18 @@ export function formatFcfa(amount) {
   return `${Number(amount || 0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')} FCFA`;
 }
 
+/** Niveaux d'examen concrets. Tout autre libellé de session (MULTI, « Multi-niveaux », mois…) propose ces niveaux. */
+const CONCRETE_SESSION_LEVELS = new Set(['A1', 'A2', 'B1', 'B2']);
+
+export function sessionOffersAllLevels(sessionLevel) {
+  const raw = String(sessionLevel || '').trim();
+  if (!raw) return true;
+  const upper = raw.toUpperCase();
+  if (upper === 'MULTI' || upper.startsWith('MULTI')) return true;
+  return !CONCRETE_SESSION_LEVELS.has(upper);
+}
+
 export function isSessionLevelAllowed(sessionLevel, examLevel) {
-  if (!sessionLevel || sessionLevel === 'MULTI') return true;
-  return sessionLevel === examLevel;
+  if (sessionOffersAllLevels(sessionLevel)) return true;
+  return String(sessionLevel).trim().toUpperCase() === String(examLevel || '').trim().toUpperCase();
 }
