@@ -185,8 +185,31 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
+function moneyFcfa(amount) {
+  return `${Number(amount || 0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} FCFA`;
+}
+
+function dossierFormula(dossier) {
+  const hasExam = (dossier.modules || []).length > 0;
+  const hasPrep = (dossier.prepCourses || []).length > 0;
+  if (hasExam && dossier.isComplet) return "Examen complet";
+  if (hasExam) return "Épreuves au choix";
+  if (hasPrep) return "Cours préparatoire seul";
+  return "Dossier";
+}
+
+function inscriptionPdfAttachment(summary, pdfBuffer) {
+  return {
+    filename: `Recap_Inscription_${String(summary.lastName || "SMD").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\-]+/g, "_")}.pdf`,
+    content: pdfBuffer,
+    contentType: "application/pdf",
+  };
+}
+
 /**
- * Récapitulatif d'inscription (PDF) → étudiant (+ équipe en BCC).
+ * Récapitulatif d'inscription.
+ * L'étudiant reçoit un message qui lui est adressé.
+ * L'équipe reçoit un message séparé : une nouvelle inscription, avec le même PDF.
  * Liste équipe : getInscriptionPdfTeamEmails() / INSCRIPTION_PDF_TEAM_EMAILS.
  */
 export async function sendInscriptionSummaryEmail(summary, pdfBuffer) {
@@ -205,16 +228,23 @@ export async function sendInscriptionSummaryEmail(summary, pdfBuffer) {
       <div style="margin: 12px 0; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px;">
         <p style="margin:0; font-weight:bold; color:#003366;">Niveau ${escapeHtml(d.level)} — ${escapeHtml(d.candidateNumber || "")}</p>
         <p style="margin:6px 0 0; font-size:13px; color:#475569;">
-          ${d.isComplet ? "Examen complet" : "Épreuves au choix"} · Sous-total : <strong>${Number(d.totalAmount || 0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} FCFA</strong>
+          ${escapeHtml(dossierFormula(d))} · Sous-total : <strong>${moneyFcfa(d.totalAmount)}</strong>
         </p>
       </div>`
     )
     .join("");
+  const amountHtml = `
+    <div style="margin: 20px 0; padding: 18px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; text-align: center;">
+      <p style="margin:0; font-size: 13px; color:#92400e;">Montant à payer à la caisse</p>
+      <p style="margin:8px 0 0; font-size: 26px; font-weight: bold; color:#92400e;">${moneyFcfa(summary.totalAmount)}</p>
+    </div>`;
+  const attachment = inscriptionPdfAttachment(summary, pdfBuffer);
+  const sessionLabel = escapeHtml(summary.sessionTitle || "—");
+  const kind = summary.formType === "OSD" ? "Examen ÖSD" : "Cours / préinscription";
 
-  const mailOptions = {
+  const studentMail = {
     from: getFromAddress(),
     to: summary.email,
-    ...(teamEmails.length ? { bcc: teamEmails.join(", ") } : {}),
     subject: `Récapitulatif d'inscription — montant à régler à la caisse`,
     html: `
       <div style="font-family: Arial, sans-serif; color: #003366; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
@@ -228,26 +258,55 @@ export async function sendInscriptionSummaryEmail(summary, pdfBuffer) {
             Votre inscription a bien été enregistrée. Vous trouverez en pièce jointe le PDF récapitulatif de vos choix.
           </p>
           ${dossiersHtml}
-          <div style="margin: 20px 0; padding: 18px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; text-align: center;">
-            <p style="margin:0; font-size: 13px; color:#92400e;">Montant à payer à la caisse</p>
-            <p style="margin:8px 0 0; font-size: 26px; font-weight: bold; color:#92400e;">${Number(summary.totalAmount || 0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} FCFA</p>
-          </div>
+          ${amountHtml}
           <p style="font-size: 13px; color:#64748b;">Aucun paiement en ligne. Présentez ce PDF au secrétariat pour valider votre dossier.</p>
         </div>
       </div>
     `,
-    attachments: [
-      {
-        filename: `Recap_Inscription_${String(summary.lastName || "SMD").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\-]+/g, "_")}.pdf`,
-        content: pdfBuffer,
-        contentType: "application/pdf",
-      },
-    ],
+    attachments: [attachment],
   };
+
+  const teamMail = teamEmails.length
+    ? {
+        from: getFromAddress(),
+        to: teamEmails,
+        subject: `Nouvelle inscription — ${summary.lastName || ""} ${summary.firstName || ""}`.trim(),
+        html: `
+          <div style="font-family: Arial, sans-serif; color: #003366; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+            <div style="background-color: #003366; padding: 20px; text-align: center;">
+              <h1 style="color: white; margin: 0; font-size: 22px;">Nouvelle inscription</h1>
+              <p style="color: #D4AF37; margin: 6px 0 0; font-size: 12px; font-weight: bold; text-transform: uppercase;">Message à l'équipe</p>
+            </div>
+            <div style="padding: 28px;">
+              <p style="font-size: 16px;">Bonjour,</p>
+              <p style="font-size: 15px; line-height: 1.5; color:#334155;">
+                <strong>${safeFirst} ${safeLast}</strong> vient de s'inscrire. Le PDF de son dossier est joint à ce message.
+              </p>
+              <p style="font-size: 14px; line-height: 1.6; color:#334155;">
+                Email : ${escapeHtml(summary.email)}<br>
+                Téléphone : ${escapeHtml(summary.phone || "—")}<br>
+                Session : ${sessionLabel}<br>
+                Type : ${escapeHtml(kind)}
+              </p>
+              ${dossiersHtml}
+              ${amountHtml}
+            </div>
+          </div>
+        `,
+        attachments: [attachment],
+      }
+    : null;
 
   try {
     const transporter = getTransporter();
-    await transporter.sendMail(mailOptions);
+    await transporter.sendMail(studentMail);
+    if (teamMail) {
+      try {
+        await transporter.sendMail(teamMail);
+      } catch (error) {
+        console.error("Erreur d'envoi du PDF à l'équipe:", error);
+      }
+    }
     return true;
   } catch (error) {
     console.error("Erreur d'envoi PDF récapitulatif inscription:", error);
