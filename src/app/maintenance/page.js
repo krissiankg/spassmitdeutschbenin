@@ -1,4 +1,5 @@
 import Image from "next/image";
+import MaintenanceExtras from "./MaintenanceExtras";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ export const metadata = {
 export default function MaintenancePage() {
   return (
     <main className="min-h-screen bg-[#f4f7fb] dark:bg-[#0A0A0A] flex items-center justify-center p-6">
-      <div className="max-w-lg w-full bg-white dark:bg-[#121212] rounded-3xl shadow-xl border border-gray-100 dark:border-gray-800 p-10 text-center">
+      <div className="max-w-xl w-full bg-white dark:bg-[#121212] rounded-3xl shadow-xl border border-gray-100 dark:border-gray-800 p-8 sm:p-10 text-center">
         <div className="h-1 w-full rounded-full mb-8 bg-gradient-to-r from-black via-[#DD0000] to-[#FFCC00]" />
         <Image
           src="/logo.png"
@@ -29,6 +30,7 @@ export default function MaintenancePage() {
         <p className="text-gray-500 dark:text-gray-400 mt-4 text-sm">
           Merci de revenir un peu plus tard. Aucun dossier ne peut être envoyé pendant cette pause.
         </p>
+        <MaintenanceExtras />
       </div>
     </main>
   );
