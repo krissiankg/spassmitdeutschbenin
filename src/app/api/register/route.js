@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import fs from "fs";
 import path from "path";
+/** Les e-mails SMTP peuvent être lents : on laisse de la marge à la fonction. */
+export const maxDuration = 60;
+
 export async function POST(req) {
   try {
     const formData = await req.formData();
@@ -156,39 +159,69 @@ export async function POST(req) {
       );
     }
 
-    // We split into multiple Candidate rows (One per selectedLevel)
-    const createdIds = [];
-    
-    // We compute the total basket price to distribute it or just save the partial on each dossier.
-    // Let's attach the total basket size only on the first dossier? Or calculate the true cost of just that level.
-    // Easiest is to calculate the cost matching the level.
-    
-    // Trouver le numéro de candidat le plus élevé en base de données pour éviter les collisions en cas de suppressions
-    let lastNumber = 0;
-    const lastCandidate = await prisma.candidate.findFirst({
-      where: {
-        candidateNumber: {
-          startsWith: "SMD-"
-        }
-      },
-      orderBy: {
-        candidateNumber: 'desc'
-      },
-      select: {
-        candidateNumber: true
-      }
-    });
-    if (lastCandidate) {
-      const match = lastCandidate.candidateNumber.match(/SMD-(\d+)/);
-      if (match) {
-        lastNumber = parseInt(match[1], 10);
-      }
-    }
-    const { sendRegistrationEmail, sendInscriptionSummaryEmail } = await import("@/lib/email");
+    const { sendRegistrationEmail, sendInscriptionSummaryEmail, sendAdminNotificationEmail } = await import("@/lib/email");
     const { resolvePricingLines, isExamenCompletSelected, computeBasketTotal } = await import("@/lib/inscription-pricing");
-    // isSessionLevelAllowed déjà importé plus haut pour la validation session
     const { generateInscriptionSummaryBuffer } = await import("@/lib/pdf-inscription");
     const bcrypt = await import("bcryptjs");
+
+    const levelCodes = (lvl) => ({
+      modules: selectedModules.filter((code) => pricings.find((p) => p.code === code && p.level === lvl)),
+      courses: selectedPrepCourses.filter((code) => pricings.find((p) => p.code === code && p.level === lvl)),
+    });
+    const toDossier = (c) => ({
+      id: c.id,
+      candidateNumber: c.candidateNumber,
+      level: c.level,
+      isComplet: isExamenCompletSelected(pricings, c.level, c.chosenModules || []),
+      modules: resolvePricingLines(pricings, c.chosenModules || []),
+      prepCourses: resolvePricingLines(pricings, c.prepCourses || []),
+      totalAmount: c.totalAmount || 0,
+    });
+    const buildSummary = (dossiers, extra = {}) => ({
+      firstName,
+      lastName,
+      email,
+      phone,
+      formType,
+      sessionId,
+      sessionTitle: sessionExists.title || "—",
+      dossiers,
+      // Total = sommes des dossiers persistés (codes hors niveaux sélectionnés exclus)
+      totalAmount: dossiers.reduce((sum, d) => sum + (d.totalAmount || 0), 0),
+      createdIds: dossiers.map((d) => d.id),
+      lmsEmailSent: false,
+      pdfEmailed: false,
+      ...extra,
+    });
+
+    // Double envoi (le client réessaie après un délai d'attente) : si le même dossier
+    // vient d'être créé, on renvoie le récapitulatif existant sans rien recréer.
+    const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+    const identity = [];
+    if (email) identity.push({ email: { equals: String(email), mode: "insensitive" } });
+    if (idNumber) identity.push({ idNumber: String(idNumber), lastName: { equals: String(lastName), mode: "insensitive" } });
+    if (identity.length) {
+      const recent = await prisma.candidate.findMany({
+        where: {
+          sessionId,
+          formType,
+          level: { in: selectedLevels },
+          createdAt: { gte: new Date(Date.now() - 30 * 60 * 1000) },
+          OR: identity,
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      const matches = selectedLevels.map((lvl) => {
+        const { modules, courses } = levelCodes(lvl);
+        return recent.find((c) => c.level === lvl
+          && sameSet(c.chosenModules || [], modules)
+          && sameSet(c.prepCourses || [], courses));
+      });
+      if (matches.every(Boolean)) {
+        const summary = buildSummary(matches.map(toDossier), { duplicate: true });
+        return NextResponse.json({ success: true, createdIds: summary.createdIds, summary });
+      }
+    }
 
     // Génération du mot de passe LMS (unique pour tous les niveaux de ce candidat)
     const generateLmsPassword = () => {
@@ -207,129 +240,107 @@ export async function POST(req) {
     const lmsPasswordClear = generateLmsPassword();
     const lmsPasswordHash = await bcrypt.default.hash(lmsPasswordClear, 10);
 
-    const dossiers = [];
-    let lmsEmailSent = false;
+    /** Plus grand numéro SMD-xxxxxx en base (les suppressions ne créent pas de collision). */
+    const readLastNumber = async () => {
+      const last = await prisma.candidate.findFirst({
+        where: { candidateNumber: { startsWith: "SMD-" } },
+        orderBy: { candidateNumber: "desc" },
+        select: { candidateNumber: true },
+      });
+      const match = last?.candidateNumber?.match(/SMD-(\d+)/);
+      return match ? parseInt(match[1], 10) : 0;
+    };
+    const newConsultationCode = () => Math.random().toString(36).substring(2, 8).toUpperCase().padEnd(6, "X");
+
+    const created = [];
+    let lastNumber = await readLastNumber();
 
     for (const lvl of selectedLevels) {
-       // Filter modules/courses belonging to this specific level
-       const lvlModules = selectedModules.filter(mCode => pricings.find(p => p.code === mCode && p.level === lvl));
-       const lvlCourses = selectedPrepCourses.filter(cCode => pricings.find(p => p.code === cCode && p.level === lvl));
-       const partialTotal = computeBasketTotal(pricings, lvlModules, lvlCourses);
+      const { modules: lvlModules, courses: lvlCourses } = levelCodes(lvl);
+      const partialTotal = computeBasketTotal(pricings, lvlModules, lvlCourses);
 
-       lastNumber++;
-       const candidateNumber = `SMD-${lastNumber.toString().padStart(6, '0')}`;
-       
-       let consultationCode = "";
-       let isCodeUnique = false;
-       while (!isCodeUnique) {
-         consultationCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-         const existing = await prisma.candidate.findUnique({
-           where: { consultationCode }
-         });
-         if (!existing) {
-           isCodeUnique = true;
-         }
-       }
-
-       const c = await prisma.candidate.create({
-         data: {
-           firstName, lastName, gender, 
-           dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null,
-           birthPlace, country,
-           idType, idNumber, 
-           idIssueDate: idIssueDate ? new Date(idIssueDate) : null,
-           idExpiryDate: idExpiryDate ? new Date(idExpiryDate) : null,
-           phone, email, sessionId, documentUrl,
-           level: lvl,
-           chosenModules: lvlModules,
-           prepCourses: lvlCourses,
-           totalAmount: partialTotal,
-           candidateNumber,
-           consultationCode,
-           status: "PENDING",
-           customData,
-           formType,        // SIMPLE ou OSD
-           lmsPassword: lmsPasswordHash // Mot de passe hashé
-         }
-       });
-       createdIds.push(c.id);
-
-       dossiers.push({
-         id: c.id,
-         candidateNumber,
-         level: lvl,
-         isComplet: isExamenCompletSelected(pricings, lvl, lvlModules),
-         modules: resolvePricingLines(pricings, lvlModules),
-         prepCourses: resolvePricingLines(pricings, lvlCourses),
-         totalAmount: partialTotal,
-       });
-
-       // Envoi email avec identifiants LMS (mot de passe en clair seulement au 1er niveau)
-       if (email) {
-          try {
-            const pwdToSend = createdIds.length === 1 ? lmsPasswordClear : null;
-            const sent = await sendRegistrationEmail({ ...c, formType }, pwdToSend);
-            if (sent && pwdToSend) lmsEmailSent = true;
-          } catch(e) {
-            console.error("Erreur envoi mail welcome:", e);
-          }
-       }
+      // Deux inscriptions simultanées peuvent viser le même numéro : en cas de conflit
+      // sur un champ unique, on relit le dernier numéro et on réessaie.
+      let candidate = null;
+      for (let attempt = 0; attempt < 6 && !candidate; attempt += 1) {
+        const candidateNumber = `SMD-${String(lastNumber + 1).padStart(6, "0")}`;
+        try {
+          candidate = await prisma.candidate.create({
+            data: {
+              firstName, lastName, gender,
+              dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : null,
+              birthPlace, country,
+              idType, idNumber,
+              idIssueDate: idIssueDate ? new Date(idIssueDate) : null,
+              idExpiryDate: idExpiryDate ? new Date(idExpiryDate) : null,
+              phone, email, sessionId, documentUrl,
+              level: lvl,
+              chosenModules: lvlModules,
+              prepCourses: lvlCourses,
+              totalAmount: partialTotal,
+              candidateNumber,
+              consultationCode: newConsultationCode(),
+              status: "PENDING",
+              customData,
+              formType,        // SIMPLE ou OSD
+              lmsPassword: lmsPasswordHash, // Mot de passe hashé
+            },
+          });
+          lastNumber += 1;
+        } catch (e) {
+          if (e?.code !== "P2002" || attempt === 5) throw e;
+          lastNumber = Math.max(lastNumber + 1, await readLastNumber());
+        }
+      }
+      created.push(candidate);
     }
 
-    let sessionTitle = sessionExists.title || "—";
-    const summary = {
-      firstName,
-      lastName,
-      email,
-      phone,
-      formType,
-      sessionId,
-      sessionTitle,
-      dossiers,
-      // Total = sommes des dossiers persistés (codes hors niveaux sélectionnés exclus)
-      totalAmount: dossiers.reduce((sum, d) => sum + (d.totalAmount || 0), 0),
-      createdIds,
-      lmsEmailSent,
-      pdfEmailed: false,
-    };
+    const dossiers = created.map(toDossier);
+    const summary = buildSummary(dossiers);
 
-    // PDF récapitulatif → étudiant (To) + équipe en BCC via getInscriptionPdfTeamEmails().
-    // Await SMTP pour que pdfEmailed reflète le résultat réel.
+    // Les e-mails partent en parallèle : envoyés un par un, ils pouvaient dépasser le délai
+    // de la fonction Vercel alors que l'inscription était déjà enregistrée.
+    const tasks = [];
     if (email) {
-      try {
-        const pdfBuffer = await generateInscriptionSummaryBuffer(summary);
-        const pdfSent = await sendInscriptionSummaryEmail(summary, pdfBuffer);
-        summary.pdfEmailed = !!pdfSent;
-      } catch (e) {
-        console.error("Erreur génération/envoi PDF récapitulatif inscription:", e);
-        summary.pdfEmailed = false;
-      }
+      created.forEach((c, index) => {
+        const pwdToSend = index === 0 ? lmsPasswordClear : null;
+        tasks.push(
+          sendRegistrationEmail({ ...c, formType }, pwdToSend)
+            .then((sent) => { if (sent && pwdToSend) summary.lmsEmailSent = true; })
+            .catch((e) => console.error("Erreur envoi mail welcome:", e))
+        );
+      });
+      // PDF récapitulatif → étudiant (To) + équipe en BCC via getInscriptionPdfTeamEmails().
+      tasks.push(
+        generateInscriptionSummaryBuffer(summary)
+          .then((pdfBuffer) => sendInscriptionSummaryEmail(summary, pdfBuffer))
+          .then((pdfSent) => { summary.pdfEmailed = !!pdfSent; })
+          .catch((e) => console.error("Erreur génération/envoi PDF récapitulatif inscription:", e))
+      );
     }
 
     // Créer des notifications dans le tableau de bord pour TOUS les admins
-    try {
-      const { createAdminNotification } = await import("@/lib/notifications");
-      const levelsTitle = selectedLevels.join(', ');
-      await createAdminNotification({
-        title: "Nouvelle pré-inscription " + (selectedLevels.length > 1 ? "Multi-Niveaux" : ""),
-        message: `${firstName} ${lastName} vient de s'inscrire pour : ${levelsTitle}.`,
-        type: "SUCCESS"
-      });
-    } catch (e) {
-      console.error("Erreur création notification dashboard admin:", e);
-    }
+    tasks.push(
+      import("@/lib/notifications")
+        .then(({ createAdminNotification }) => createAdminNotification({
+          title: "Nouvelle pré-inscription " + (selectedLevels.length > 1 ? "Multi-Niveaux" : ""),
+          message: `${firstName} ${lastName} vient de s'inscrire pour : ${selectedLevels.join(', ')}.`,
+          type: "SUCCESS",
+        }))
+        .catch((e) => console.error("Erreur création notification dashboard admin:", e))
+    );
 
     // Notification email admins (flux existant, distinct du BCC équipe du PDF)
-    try {
-      const { sendAdminNotificationEmail } = await import("@/lib/email");
-      await sendAdminNotificationEmail(
+    tasks.push(
+      sendAdminNotificationEmail(
         { firstName, lastName, email, phone, formType, sessionId },
         selectedLevels,
         pricings
-      );
-    } catch (e) {
-      console.error("Erreur notification email admin:", e);
-    }
+      ).catch((e) => console.error("Erreur notification email admin:", e))
+    );
+
+    await Promise.allSettled(tasks);
+    const createdIds = summary.createdIds;
 
     return NextResponse.json({ success: true, createdIds, summary });
   } catch (err) {
