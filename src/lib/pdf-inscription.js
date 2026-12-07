@@ -186,10 +186,9 @@ function drawIdentity(doc, summary, y) {
 
 function drawLines(doc, summary, y, startPage) {
   const cols = [
-    { title: "Désignation", w: 86 },
-    { title: "Type", w: 30 },
-    { title: "Montant", w: 30, align: "right" },
-    { title: "Cumul", w: INNER - 146, align: "right" },
+    { title: "Désignation", w: 108 },
+    { title: "Type", w: 36 },
+    { title: "Montant", w: INNER - 144, align: "right" },
   ];
   const colX = [];
   cols.reduce((x, col) => { colX.push(x); return x + col.w; }, MARGIN);
@@ -221,7 +220,6 @@ function drawLines(doc, summary, y, startPage) {
   y += 3;
   tableHead();
 
-  let running = 0;
   (summary.dossiers || []).forEach((dossier) => {
     const items = [
       ...(dossier.modules || []).map((item) => ({ ...item, type: "Épreuve" })),
@@ -240,7 +238,6 @@ function drawLines(doc, summary, y, startPage) {
 
     items.forEach((item, index) => {
       const price = Number(item.price || 0);
-      running += price;
       setText(doc, { size: 9 });
       const label = doc.splitTextToSize(String(item.label || "—"), cols[0].w - 6);
       const height = Math.max(8, label.length * 4 + 4);
@@ -255,8 +252,6 @@ function drawLines(doc, summary, y, startPage) {
       doc.text(item.type, colX[1] + 3, y + 5.2);
       setText(doc, { size: 9, color: INK });
       doc.text(formatFcfa(price), colX[2] + cols[2].w - 3, y + 5.2, { align: "right" });
-      setText(doc, { size: 9, color: MUTED });
-      doc.text(formatFcfa(running), colX[3] + cols[3].w - 3, y + 5.2, { align: "right" });
       y += height;
       doc.setDrawColor(...LINE);
       doc.setLineWidth(0.2);
