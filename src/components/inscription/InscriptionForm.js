@@ -8,6 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+import { fileToCompactDataUrl, readApiError, MAX_PDF_BYTES, MAX_REQUEST_BYTES } from "@/lib/client-files";
 import { motion } from "framer-motion";
 import {
   getStandardModulesForLevel,
@@ -123,13 +124,20 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     });
   };
 
-  const fileToBase64 = (f) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(f);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = (e) => reject(e);
-    });
+  /** Les photos sont compressées à l'envoi ; un PDF doit rester léger (limite Vercel de 4,5 Mo par requête). */
+  const pickFile = (picked) => {
+    if (!picked) return null;
+    const isPdf = picked.type === "application/pdf" || /\.pdf$/i.test(picked.name || "");
+    if (isPdf && picked.size > MAX_PDF_BYTES) {
+      toast.error("PDF trop lourd (2,5 Mo maximum). Envoyez plutôt une photo de la pièce.");
+      return null;
+    }
+    if (!isPdf && picked.size > 15 * 1024 * 1024) {
+      toast.error("Image trop lourde (15 Mo maximum).");
+      return null;
+    }
+    return picked;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -148,10 +156,16 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     setLoading(true);
 
     try {
-      const documentBase64 = await fileToBase64(file);
+      const documentBase64 = await fileToCompactDataUrl(file);
       const base64CustomFiles = {};
       for (const id of Object.keys(customFiles)) {
-        if (customFiles[id]) base64CustomFiles[id] = await fileToBase64(customFiles[id]);
+        if (customFiles[id]) base64CustomFiles[id] = await fileToCompactDataUrl(customFiles[id]);
+      }
+      const payloadSize = documentBase64.length
+        + Object.values(base64CustomFiles).reduce((sum, v) => sum + v.length, 0);
+      if (payloadSize > MAX_REQUEST_BYTES) {
+        setLoading(false);
+        return toast.error("Vos pièces jointes sont trop lourdes. Envoyez des photos plutôt que des PDF volumineux.");
       }
 
       const data = new FormData();
@@ -173,8 +187,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
         }
         router.push("/inscription/recap");
       } else {
-        const err = await res.json();
-        toast.error(err.error || "Erreur");
+        toast.error(await readApiError(res), { duration: 8000 });
       }
     } catch (err) {
       console.error(err);
@@ -291,7 +304,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               <div><label className="block text-sm font-bold text-gray-600 mb-2">Date création *</label><input required type="date" name="idIssueDate" value={formData.idIssueDate} onChange={hc} className={input} /></div>
               <div><label className="block text-sm font-bold text-gray-600 mb-2">Expiration *</label><input required type="date" name="idExpiryDate" value={formData.idExpiryDate} onChange={hc} className={input} /></div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-bold text-gray-600 mb-3">Pièce jointe (Max 5Mo) *</label>
+                <label className="block text-sm font-bold text-gray-600 mb-3">Pièce jointe (photo ou PDF de 2,5 Mo max) *</label>
                 <div className={`border-2 border-dashed rounded-2xl p-6 text-center ${file ? "border-green-400 bg-green-50" : isOsd ? "border-amber-300 bg-white hover:bg-amber-50/30" : "border-gray-300 bg-white hover:bg-gray-50"}`}>
                   <input
                     required
@@ -301,8 +314,9 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                     className="sr-only"
                     onChange={(e) => {
                       if (e.target.files?.[0]) {
-                        if (e.target.files[0].size > 5242880) return toast.error("Max 5Mo");
-                        setFile(e.target.files[0]);
+                        const picked = pickFile(e.target.files[0]);
+                        if (picked) setFile(picked);
+                        else e.target.value = "";
                       }
                     }}
                   />
@@ -337,7 +351,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                       </select>
                     )}
                     {f.type === "FILE" && (
-                      <input type="file" accept=".pdf,image/*" required={f.required} onChange={(e) => { if (e.target.files?.[0]) setCustomFiles({ ...customFiles, [f.id]: e.target.files[0] }); }} className={input} />
+                      <input type="file" accept=".pdf,image/*" required={f.required} onChange={(e) => { const picked = pickFile(e.target.files?.[0]); if (picked) setCustomFiles({ ...customFiles, [f.id]: picked }); else e.target.value = ""; }} className={input} />
                     )}
                   </div>
                 ))}
