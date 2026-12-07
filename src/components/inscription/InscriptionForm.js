@@ -8,7 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
-import { fileToCompactDataUrl, readApiError, MAX_PDF_BYTES, MAX_REQUEST_BYTES } from "@/lib/client-files";
+import { fileToCompactDataUrl, formDataSize, readApiError, MAX_PDF_BYTES, MAX_REQUEST_BYTES } from "@/lib/client-files";
 import { motion } from "framer-motion";
 import {
   getStandardModulesForLevel,
@@ -161,12 +161,6 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
       for (const id of Object.keys(customFiles)) {
         if (customFiles[id]) base64CustomFiles[id] = await fileToCompactDataUrl(customFiles[id]);
       }
-      const payloadSize = documentBase64.length
-        + Object.values(base64CustomFiles).reduce((sum, v) => sum + v.length, 0);
-      if (payloadSize > MAX_REQUEST_BYTES) {
-        setLoading(false);
-        return toast.error("Vos pièces jointes sont trop lourdes. Envoyez des photos plutôt que des PDF volumineux.");
-      }
 
       const data = new FormData();
       Object.keys(formData).forEach((k) => data.append(k, formData[k] || ""));
@@ -176,6 +170,10 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
       data.append("selectedPrepCourses", JSON.stringify(selectedPrepCourses));
       data.append("customData", JSON.stringify({ ...customData, ...base64CustomFiles }));
       data.append("formType", formType);
+
+      if (formDataSize(data) > MAX_REQUEST_BYTES) {
+        return toast.error("Votre dossier est trop lourd. Envoyez des photos plutôt que des PDF volumineux.");
+      }
 
       const res = await fetch("/api/register", { method: "POST", body: data });
       if (res.ok) {
@@ -304,7 +302,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               <div><label className="block text-sm font-bold text-gray-600 mb-2">Date création *</label><input required type="date" name="idIssueDate" value={formData.idIssueDate} onChange={hc} className={input} /></div>
               <div><label className="block text-sm font-bold text-gray-600 mb-2">Expiration *</label><input required type="date" name="idExpiryDate" value={formData.idExpiryDate} onChange={hc} className={input} /></div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-bold text-gray-600 mb-3">Pièce jointe (photo ou PDF de 2,5 Mo max) *</label>
+                <label className="block text-sm font-bold text-gray-600 mb-3">Pièce jointe (photo jusqu&apos;à 15 Mo ou PDF de 2,5 Mo max) *</label>
                 <div className={`border-2 border-dashed rounded-2xl p-6 text-center ${file ? "border-green-400 bg-green-50" : isOsd ? "border-amber-300 bg-white hover:bg-amber-50/30" : "border-gray-300 bg-white hover:bg-gray-50"}`}>
                   <input
                     required
@@ -315,8 +313,8 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                     onChange={(e) => {
                       if (e.target.files?.[0]) {
                         const picked = pickFile(e.target.files[0]);
-                        if (picked) setFile(picked);
-                        else e.target.value = "";
+                        setFile(picked);
+                        if (!picked) e.target.value = "";
                       }
                     }}
                   />
@@ -351,7 +349,17 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                       </select>
                     )}
                     {f.type === "FILE" && (
-                      <input type="file" accept=".pdf,image/*" required={f.required} onChange={(e) => { const picked = pickFile(e.target.files?.[0]); if (picked) setCustomFiles({ ...customFiles, [f.id]: picked }); else e.target.value = ""; }} className={input} />
+                      <input type="file" accept=".pdf,image/*" required={f.required} onChange={(e) => {
+                      const picked = pickFile(e.target.files?.[0]);
+                      if (picked) {
+                        setCustomFiles({ ...customFiles, [f.id]: picked });
+                      } else {
+                        e.target.value = "";
+                        const rest = { ...customFiles };
+                        delete rest[f.id];
+                        setCustomFiles(rest);
+                      }
+                    }} className={input} />
                     )}
                   </div>
                 ))}

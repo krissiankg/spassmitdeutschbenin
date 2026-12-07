@@ -8,6 +8,7 @@ export const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
 export const MAX_PDF_BYTES = 2.5 * 1024 * 1024;
 
 const MAX_IMAGE_SIDE = 1800;
+const COMPRESSIBLE_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
 const JPEG_QUALITY = 0.8;
 
 export function readAsDataUrl(file) {
@@ -34,7 +35,8 @@ function loadImage(src) {
  */
 export async function fileToCompactDataUrl(file) {
   const raw = await readAsDataUrl(file);
-  if (!file.type?.startsWith("image/")) return raw;
+  // Seules les photos classiques sont recompressées ; SVG, GIF animé, etc. restent intacts.
+  if (!COMPRESSIBLE_TYPES.has(file.type)) return raw;
 
   try {
     const img = await loadImage(raw);
@@ -51,6 +53,17 @@ export async function fileToCompactDataUrl(file) {
   } catch {
     return raw;
   }
+}
+
+/** Taille approximative du corps multipart (valeurs texte + marge par champ). */
+export function formDataSize(data) {
+  let size = 0;
+  for (const [key, value] of data.entries()) {
+    const text = typeof value === "string" ? value : "";
+    size += new Blob([text]).size + (typeof value === "string" ? 0 : value.size || 0);
+    size += key.length + 128;
+  }
+  return size;
 }
 
 /** Message d'erreur lisible, même quand le serveur ne renvoie pas de JSON. */
