@@ -154,7 +154,7 @@ function drawIdentity(doc, summary, y) {
   const laidOut = cards.map((card) =>
     card.rows.map(([label, value]) => {
       const text = String(value ?? "").trim() || "—";
-      const lines = doc.splitTextToSize(text, valueW).slice(0, 2);
+      const lines = doc.splitTextToSize(text, valueW);
       return { label, lines, h: rowH + (lines.length - 1) * 3.8 };
     })
   );
