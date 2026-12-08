@@ -1,7 +1,7 @@
 import { getToken } from 'next-auth/jwt';
 import { NextResponse } from 'next/server';
 import { isAdminPath, isAdminPrincipal, isAdminSessionApi, isInscriptionPreviewPath, isMaintenanceMode } from '@/lib/maintenance';
-import { isSiteHost, isSitePath } from '@/lib/site-host';
+import { isSiteHost, isSitePath, isSiteRootPath } from '@/lib/site-host';
 
 const PLATFORM_URL = (process.env.NEXT_PUBLIC_PLATFORM_URL || 'https://platform.spassmitdeutschbenin.com').replace(/\/$/, '');
 const PLATFORM_PREFIXES = ['/inscription', '/consultation', '/connexion', '/login', '/admin', '/lms', '/forgot-password', '/reset-password', '/legal', '/privacy'];
@@ -57,7 +57,18 @@ export async function middleware(request) {
     return handleSiteHost(request);
   }
 
-  // Le site vitrine reste visible pendant la maintenance de la plateforme.
+  // Le site vitrine est servi à la racine : /site/... redirige vers /...
+  if (pathname === '/site' || pathname.startsWith('/site/')) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(5) || '/';
+    return NextResponse.redirect(url, 301);
+  }
+  // Il reste visible pendant la maintenance de la plateforme.
+  if (isSiteRootPath(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === '/' ? '/site' : `/site${pathname.replace(/\/$/, '')}`;
+    return NextResponse.rewrite(url);
+  }
   if (isSitePath(pathname)) {
     return NextResponse.next();
   }
