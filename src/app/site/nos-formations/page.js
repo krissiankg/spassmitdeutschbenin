@@ -1,6 +1,7 @@
 import { Clock, CalendarDays, CheckCircle2, PenLine, Sparkles, GraduationCap } from "lucide-react";
-import { IMG, LEVELS, PACKS, PLATFORM_URL, RHYTHM, WHY_US, formatFcfa } from "@/lib/site-content";
-import { getSitePrefix } from "@/lib/site-prefix";
+import { IMG, LEVELS, PACKS, RHYTHM, WHY_US, formatFcfa } from "@/lib/site-content";
+import { getInscriptionLinks, getSitePrefix } from "@/lib/site-prefix";
+import { getCourseOffers, getOsdStatus, priceFor } from "@/lib/course-offers";
 import { CtaBand, PageHero, SectionTitle } from "@/components/site/ui";
 import prisma from "@/lib/prisma";
 
@@ -31,7 +32,8 @@ const price = (n) => (n ? formatFcfa(n) : "—");
 
 export default async function FormationsPage() {
   const prefix = getSitePrefix();
-  const exams = await getExamPricing();
+  const links = getInscriptionLinks();
+  const [exams, { offers }, osd] = await Promise.all([getExamPricing(), getCourseOffers(), getOsdStatus()]);
 
   return (
     <>
@@ -69,8 +71,8 @@ export default async function FormationsPage() {
                   <li className="flex items-center gap-2"><CalendarDays size={16} className="text-[#D4AF37]" /> {l.months} mois · 5 jours/semaine · 4 unités/jour</li>
                 </ul>
                 <div className="mt-auto pt-8 flex items-end justify-between gap-4">
-                  <p className="text-2xl font-extrabold text-[#003366]">{formatFcfa(l.price)}</p>
-                  <a href={`${PLATFORM_URL}/inscription`} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#003366] bg-[#D4AF37] px-4 py-2.5 rounded-xl hover:bg-[#c9a42f] transition"><PenLine size={15} /> S&apos;inscrire</a>
+                  <p className="text-2xl font-extrabold text-[#003366]">{formatFcfa(priceFor(offers, l.code) ?? l.price)}</p>
+                  <a href={`${links.cours}?offre=${l.code}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#003366] bg-[#D4AF37] px-4 py-2.5 rounded-xl hover:bg-[#c9a42f] transition"><PenLine size={15} /> S&apos;inscrire</a>
                 </div>
               </div>
             ))}
@@ -82,11 +84,11 @@ export default async function FormationsPage() {
               <div key={p.name} className={`relative rounded-3xl p-9 shadow-xl ${i === 1 ? "bg-[#003366] text-white" : "bg-white border border-gray-100"}`}>
                 <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${i === 1 ? "bg-[#D4AF37] text-[#003366]" : "bg-[#D4AF37]/15 text-[#8a6d12]"}`}><Sparkles size={14} /> {p.highlight}</span>
                 <h4 className={`mt-4 text-2xl font-extrabold ${i === 1 ? "" : "text-[#003366]"}`}>{p.name}</h4>
-                <p className={`mt-2 text-4xl font-extrabold ${i === 1 ? "text-[#D4AF37]" : "text-[#003366]"}`}>{formatFcfa(p.price)}</p>
+                <p className={`mt-2 text-4xl font-extrabold ${i === 1 ? "text-[#D4AF37]" : "text-[#003366]"}`}>{formatFcfa(priceFor(offers, p.key) ?? p.price)}</p>
                 <ul className="mt-6 space-y-3">
                   {p.items.map((it) => (<li key={it} className="flex gap-3"><CheckCircle2 size={20} className="text-[#D4AF37] shrink-0" /> {it}</li>))}
                 </ul>
-                <a href={`${PLATFORM_URL}/inscription`} className={`mt-8 flex items-center justify-center gap-2 rounded-xl py-3.5 font-extrabold uppercase tracking-wide ${i === 1 ? "bg-[#D4AF37] text-[#003366] hover:bg-[#e0bd45]" : "bg-[#003366] text-white hover:bg-[#002244]"} transition`}><PenLine size={17} /> Choisir ce pack</a>
+                <a href={`${links.cours}?offre=${p.key}`} className={`mt-8 flex items-center justify-center gap-2 rounded-xl py-3.5 font-extrabold uppercase tracking-wide ${i === 1 ? "bg-[#D4AF37] text-[#003366] hover:bg-[#e0bd45]" : "bg-[#003366] text-white hover:bg-[#002244]"} transition`}><PenLine size={17} /> Choisir ce pack</a>
               </div>
             ))}
           </div>
@@ -119,7 +121,18 @@ export default async function FormationsPage() {
             </table>
           </div>
           <div className="mt-8 text-center">
-            <a href={`${PLATFORM_URL}/inscription`} className="inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase px-7 py-4 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] transition"><PenLine size={18} /> S&apos;inscrire à un examen</a>
+            {osd.open ? (
+              <>
+                <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-green-50 text-green-700 text-sm font-bold px-4 py-1.5">
+                  <span className="h-2 w-2 rounded-full bg-green-500" /> Inscriptions ouvertes{osd.sessions?.[0]?.title ? ` : ${osd.sessions[0].title}` : ""}
+                </p>
+                <div>
+                  <a href={links.osd} className="inline-flex items-center gap-2 bg-[#003366] text-white font-extrabold uppercase px-7 py-4 rounded-xl shadow-lg hover:bg-[#002244] transition"><GraduationCap size={18} /> S&apos;inscrire à l&apos;examen ÖSD</a>
+                </div>
+              </>
+            ) : (
+              <p className="inline-block rounded-2xl bg-[#f5f8fc] border border-gray-100 px-6 py-4 text-gray-600">Les inscriptions ÖSD ouvrent avant chaque session d&apos;examen. Les dates sont annoncées ici et sur notre page Facebook.</p>
+            )}
           </div>
         </section>
       )}

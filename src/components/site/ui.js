@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, PenLine, Phone } from "lucide-react";
-import { CONTACT, PLATFORM_URL } from "@/lib/site-content";
+import { CONTACT } from "@/lib/site-content";
+import { getInscriptionLinks } from "@/lib/site-prefix";
 
 export function Eyebrow({ children, light = false }) {
   return (
@@ -58,8 +59,8 @@ export function CtaBand({ prefix, title = "Prêt à commencer votre aventure en 
             <p className="mt-3 text-white/75 text-lg">{text}</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <a href={`${PLATFORM_URL}/inscription`} className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide px-7 py-4 rounded-xl shadow-lg shadow-black/20 hover:bg-[#e0bd45] transition">
-              <PenLine size={18} /> S&apos;inscrire
+            <a href={getInscriptionLinks().cours} className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide px-7 py-4 rounded-xl shadow-lg shadow-black/20 hover:bg-[#e0bd45] transition">
+              <PenLine size={18} /> S&apos;inscrire à un cours
             </a>
             <a href={`tel:${CONTACT.phones[0].replace(/\s/g, "")}`} className="inline-flex items-center justify-center gap-2 border-2 border-white/30 px-7 py-4 rounded-xl font-bold hover:bg-white/10 transition">
               <Phone size={18} /> Nous appeler

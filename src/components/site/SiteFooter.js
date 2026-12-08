@@ -30,7 +30,8 @@ export default function SiteFooter({ prefix, platformUrl, logo, badge, contact }
         <div>
           <h3 className="text-white font-bold text-lg mb-5">Plateforme</h3>
           <ul className="space-y-3 text-sm">
-            <li><a href={`${platformUrl}/inscription`} className="hover:text-[#D4AF37]">S&apos;inscrire en ligne</a></li>
+            <li><a href={`${platformUrl}/inscription/cours`} className="hover:text-[#D4AF37]">S&apos;inscrire à un cours</a></li>
+            <li><a href={`${platformUrl}/inscription/osd`} className="hover:text-[#D4AF37]">Examen ÖSD</a></li>
             <li><a href={`${platformUrl}/consultation`} className="hover:text-[#D4AF37]">Consulter mes résultats</a></li>
             <li><a href={`${platformUrl}/connexion`} className="hover:text-[#D4AF37]">Espace étudiant</a></li>
           </ul>

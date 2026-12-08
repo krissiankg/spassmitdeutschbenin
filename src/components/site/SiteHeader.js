@@ -2,10 +2,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Mail, Phone, Menu, X, PenLine } from "lucide-react";
+import { Mail, Phone, Menu, X, PenLine, GraduationCap, ArrowRight } from "lucide-react";
 import Facebook from "@/components/site/FacebookIcon";
 
-export default function SiteHeader({ prefix, platformUrl, logo, contact }) {
+export default function SiteHeader({ prefix, links: inscription, osd, logo, contact }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const links = [
@@ -20,6 +20,15 @@ export default function SiteHeader({ prefix, platformUrl, logo, contact }) {
 
   return (
     <header className="sticky top-0 z-50">
+      {osd?.open && (
+        <a href={inscription.osd} className="block bg-[#D4AF37] text-[#003366] text-sm font-bold hover:bg-[#e0bd45] transition">
+          <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-center gap-2 text-center">
+            <GraduationCap size={17} className="shrink-0" />
+            <span>Inscriptions ÖSD ouvertes{osd.sessions?.[0]?.title ? ` : ${osd.sessions[0].title}` : ""}</span>
+            <span className="hidden sm:inline-flex items-center gap-1 underline underline-offset-2">S&apos;inscrire à l&apos;examen <ArrowRight size={15} /></span>
+          </div>
+        </a>
+      )}
       <div className="hidden md:block bg-[#003366] text-white/90 text-sm">
         <div className="max-w-7xl mx-auto px-6 h-10 flex items-center justify-between">
           <div className="flex items-center gap-6">
@@ -49,8 +58,13 @@ export default function SiteHeader({ prefix, platformUrl, logo, contact }) {
             ))}
           </ul>
           <div className="flex items-center gap-2">
-            <a href={`${platformUrl}/inscription`} className="hidden sm:inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide text-sm px-5 py-3 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] hover:-translate-y-0.5 transition-all">
-              <PenLine size={16} /> S&apos;inscrire
+            {osd?.open && (
+              <a href={inscription.osd} className="hidden xl:inline-flex items-center gap-2 border-2 border-[#003366] text-[#003366] font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-[#003366] hover:text-white transition">
+                <GraduationCap size={16} /> Examen ÖSD
+              </a>
+            )}
+            <a href={inscription.cours} className="hidden sm:inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide text-sm px-5 py-3 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] hover:-translate-y-0.5 transition-all">
+              <PenLine size={16} /> S&apos;inscrire à un cours
             </a>
             <button onClick={() => setOpen(!open)} className="lg:hidden p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Menu" aria-expanded={open}>
               {open ? <X size={26} /> : <Menu size={26} />}
@@ -64,9 +78,14 @@ export default function SiteHeader({ prefix, platformUrl, logo, contact }) {
                 {l.label}
               </Link>
             ))}
-            <a href={`${platformUrl}/inscription`} className="mt-4 flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase py-3 rounded-xl">
-              <PenLine size={16} /> S&apos;inscrire
+            <a href={inscription.cours} className="mt-4 flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase py-3 rounded-xl">
+              <PenLine size={16} /> S&apos;inscrire à un cours
             </a>
+            {osd?.open && (
+              <a href={inscription.osd} className="mt-3 flex items-center justify-center gap-2 border-2 border-[#003366] text-[#003366] font-bold py-3 rounded-xl">
+                <GraduationCap size={16} /> S&apos;inscrire à l&apos;examen ÖSD
+              </a>
+            )}
             <a href={`tel:${contact.phones[0].replace(/\s/g, "")}`} className="mt-3 flex items-center justify-center gap-2 text-[#003366] font-semibold py-2"><Phone size={16} /> {contact.phones[0]}</a>
           </div>
         )}

@@ -1,7 +1,7 @@
 import { Mail, Phone, MapPin, PenLine, MessageCircle } from "lucide-react";
 import Facebook from "@/components/site/FacebookIcon";
-import { CONTACT, LOCATIONS, PLATFORM_URL } from "@/lib/site-content";
-import { getSitePrefix } from "@/lib/site-prefix";
+import { CONTACT, LOCATIONS } from "@/lib/site-content";
+import { getInscriptionLinks, getSitePrefix } from "@/lib/site-prefix";
 import { PageHero, SectionTitle } from "@/components/site/ui";
 
 export const metadata = { title: "Contact" };
@@ -32,9 +32,9 @@ export default function ContactPage() {
         <div className="rounded-2xl bg-[#003366] text-white p-7 shadow-xl">
           <div className="h-12 w-12 rounded-xl bg-[#D4AF37] text-[#003366] flex items-center justify-center"><PenLine size={22} /></div>
           <h2 className="mt-4 text-lg font-bold">Inscription en ligne</h2>
-          <p className="mt-2 text-white/75 text-sm">Inscrivez-vous à un cours ou à un examen en quelques minutes.</p>
+          <p className="mt-2 text-white/75 text-sm">Inscrivez-vous à un cours en quelques minutes.</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <a href={`${PLATFORM_URL}/inscription`} className="inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold px-5 py-3 rounded-xl hover:bg-[#e0bd45] transition">S&apos;inscrire</a>
+            <a href={getInscriptionLinks().cours} className="inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold px-5 py-3 rounded-xl hover:bg-[#e0bd45] transition">S&apos;inscrire</a>
             <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border border-white/30 px-5 py-3 rounded-xl font-bold hover:bg-white/10 transition"><MessageCircle size={18} /> WhatsApp</a>
           </div>
         </div>

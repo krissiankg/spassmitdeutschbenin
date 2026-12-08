@@ -85,12 +85,14 @@ export const RHYTHM = "1 unité = 45 minutes · 4 unités par jour · 5 jours pa
 
 export const PACKS = [
   {
+    key: "PACK_A1_B1",
     name: "Pack A1 → B1",
     price: 295000,
     highlight: "Payable en 2 tranches",
     items: ["Cours A1, A2 et B1", "Documentation incluse", "Payable en 2 tranches sur 2 mois"],
   },
   {
+    key: "PACK_A1_B2",
     name: "Pack A1 → B2",
     price: 585000,
     highlight: "Tout compris",

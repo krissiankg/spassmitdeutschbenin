@@ -1,7 +1,8 @@
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
-import { CONTACT, IMG, PLATFORM_URL } from "@/lib/site-content";
-import { getSitePrefix } from "@/lib/site-prefix";
+import { CONTACT, IMG } from "@/lib/site-content";
+import { getInscriptionLinks, getPlatformBase, getSitePrefix } from "@/lib/site-prefix";
+import { getOsdStatus } from "@/lib/course-offers";
 
 export const metadata = {
   title: {
@@ -12,13 +13,16 @@ export const metadata = {
     "Apprenez l'allemand au Bénin, du niveau A1 au C1. Préparation aux examens ÖSD, TELC, Goethe et ECL à Cotonou, Calavi, Parakou, Bohicon, Porto-Novo et Natitingou.",
 };
 
-export default function SiteLayout({ children }) {
+export default async function SiteLayout({ children }) {
   const prefix = getSitePrefix();
+  const platformUrl = getPlatformBase();
+  const links = getInscriptionLinks();
+  const osd = await getOsdStatus();
   return (
     <div className="min-h-screen flex flex-col bg-white text-gray-800 [color-scheme:light]">
-      <SiteHeader prefix={prefix} platformUrl={PLATFORM_URL} logo={IMG.logo} contact={CONTACT} />
+      <SiteHeader prefix={prefix} links={links} osd={osd} logo={IMG.logo} contact={CONTACT} />
       <main className="flex-1">{children}</main>
-      <SiteFooter prefix={prefix} platformUrl={PLATFORM_URL} logo={IMG.logo} badge={IMG.footerBadge} contact={CONTACT} />
+      <SiteFooter prefix={prefix} platformUrl={platformUrl} logo={IMG.logo} badge={IMG.footerBadge} contact={CONTACT} />
     </div>
   );
 }

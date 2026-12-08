@@ -234,7 +234,14 @@ export default function StudentsPage() {
                         <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-[10px] bg-blue-50 dark:bg-blue-900/20 text-[#003366] dark:text-[#D4AF37]">
                           {student.firstName ? student.firstName[0] : '?'}{student.lastName ? student.lastName[0] : '?'}
                         </div>
-                        <span className="font-bold text-[#003366] dark:text-gray-100 text-sm">{student.firstName} {student.lastName}</span>
+                        <div>
+                          <span className="font-bold text-[#003366] dark:text-gray-100 text-sm">{student.firstName} {student.lastName}</span>
+                          {student.customData?.source === "site-inscription-cours" && (
+                            <span className="block text-[11px] text-gray-500 dark:text-gray-400">
+                              <span className="font-bold text-green-600">Inscription cours</span> · {student.customData.formation} · {student.customData.ville}{student.phone ? ` · ${student.phone}` : ""}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">

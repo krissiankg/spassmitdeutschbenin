@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, PenLine, Heart, Lightbulb, BadgeCheck, MapPin, CheckCircle2, Quote, Clock } from "lucide-react";
-import { ADVANTAGES, EXAMS, IMG, LEVELS, PLATFORM_URL, PROGRAMS, RHYTHM, SERVICES, TESTIMONIALS, formatFcfa } from "@/lib/site-content";
-import { getSitePrefix } from "@/lib/site-prefix";
+import { ADVANTAGES, EXAMS, IMG, LEVELS, PROGRAMS, RHYTHM, SERVICES, TESTIMONIALS, formatFcfa } from "@/lib/site-content";
+import { getInscriptionLinks, getSitePrefix } from "@/lib/site-prefix";
+import { getCourseOffers, getOsdStatus, priceFor } from "@/lib/course-offers";
 import { getPosts } from "@/lib/blog";
 import { CtaBand, Eyebrow, SectionTitle } from "@/components/site/ui";
 import PostCard from "@/components/site/PostCard";
@@ -11,7 +12,9 @@ const ICONS = { Heart, Lightbulb, BadgeCheck, MapPin };
 
 export default async function SiteHome() {
   const prefix = getSitePrefix();
-  const posts = (await getPosts()).slice(0, 3);
+  const links = getInscriptionLinks();
+  const [allPosts, { offers }, osd] = await Promise.all([getPosts(), getCourseOffers(), getOsdStatus()]);
+  const posts = allPosts.slice(0, 3);
 
   return (
     <>
@@ -30,13 +33,19 @@ export default async function SiteHome() {
               Le centre de référence pour apprendre l&apos;allemand au Bénin : des cours du niveau A1 au C1, la préparation aux examens internationaux et un accompagnement pour vos projets en Allemagne.
             </p>
             <div className="mt-9 flex flex-col sm:flex-row gap-4">
-              <a href={`${PLATFORM_URL}/inscription`} className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide px-8 py-4 rounded-xl shadow-xl shadow-black/20 ring-4 ring-[#D4AF37]/30 hover:bg-[#e0bd45] hover:-translate-y-0.5 transition">
-                <PenLine size={20} /> Inscrivez-vous dès maintenant
+              <a href={links.cours} className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide px-8 py-4 rounded-xl shadow-xl shadow-black/20 ring-4 ring-[#D4AF37]/30 hover:bg-[#e0bd45] hover:-translate-y-0.5 transition">
+                <PenLine size={20} /> Inscrivez-vous à un cours
               </a>
               <Link href={`${prefix}/nos-formations`} className="inline-flex items-center justify-center gap-2 border-2 border-white/30 px-8 py-4 rounded-xl font-bold hover:bg-white/10 transition">
                 Nos formations <ArrowRight size={18} />
               </Link>
             </div>
+            {osd.open && (
+              <a href={links.osd} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#D4AF37]/50 px-4 py-2 text-sm font-semibold hover:bg-white/15 transition">
+                <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D4AF37] opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#D4AF37]" /></span>
+                Inscriptions ÖSD ouvertes{osd.sessions?.[0]?.title ? ` : ${osd.sessions[0].title}` : ""} <ArrowRight size={16} />
+              </a>
+            )}
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/70">
               <span className="font-semibold text-white/90">Préparation aux examens :</span>
               {EXAMS.map((e) => (<span key={e} className="flex items-center gap-1.5"><CheckCircle2 size={16} className="text-[#D4AF37]" />{e}</span>))}
@@ -111,7 +120,7 @@ export default async function SiteHome() {
           })}
         </div>
         <div className="mt-10 text-center">
-          <a href={`${PLATFORM_URL}/inscription`} className="inline-flex items-center gap-2 bg-[#003366] text-white font-bold px-7 py-4 rounded-xl hover:bg-[#002244] transition"><PenLine size={18} /> S&apos;inscrire</a>
+          <a href={links.cours} className="inline-flex items-center gap-2 bg-[#003366] text-white font-bold px-7 py-4 rounded-xl hover:bg-[#002244] transition"><PenLine size={18} /> S&apos;inscrire à un cours</a>
         </div>
       </section>
 
@@ -124,12 +133,13 @@ export default async function SiteHome() {
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {LEVELS.map((l) => (
-              <div key={l.code} className="rounded-2xl bg-white/5 border border-white/10 p-6 hover:bg-white/10 hover:border-[#D4AF37]/50 transition">
+              <a href={`${links.cours}?offre=${l.code}`} key={l.code} className="block rounded-2xl bg-white/5 border border-white/10 p-6 hover:bg-white/10 hover:border-[#D4AF37]/50 transition">
                 <p className="text-4xl font-extrabold text-[#D4AF37]">{l.code}</p>
                 <p className="mt-1 text-sm text-white/70">{l.name}</p>
                 <p className="mt-5 flex items-center gap-2 text-sm text-white/80"><Clock size={15} /> {l.months} mois · {l.units} unités</p>
-                <p className="mt-3 text-xl font-bold">{formatFcfa(l.price)}</p>
-              </div>
+                <p className="mt-3 text-xl font-bold">{formatFcfa(priceFor(offers, l.code) ?? l.price)}</p>
+                <p className="mt-4 text-sm font-bold text-[#D4AF37]">S&apos;inscrire →</p>
+              </a>
             ))}
           </div>
         </div>
@@ -139,7 +149,7 @@ export default async function SiteHome() {
       <section className="max-w-7xl mx-auto px-6 py-20 md:py-24 grid gap-14 lg:grid-cols-2 items-center">
         <div>
           <SectionTitle eyebrow="Notre équipe" title="Rencontrez nos formateurs experts" text="Des formateurs qualifiés et expérimentés, passionnés par l'allemand et engagés dans la réussite de chaque apprenant." />
-          <a href={`${PLATFORM_URL}/inscription`} className="mt-8 inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold px-7 py-4 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] transition">
+          <a href={links.cours} className="mt-8 inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold px-7 py-4 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] transition">
             Rejoignez-nous dès maintenant <ArrowRight size={18} />
           </a>
         </div>

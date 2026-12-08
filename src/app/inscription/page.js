@@ -52,7 +52,7 @@ export default function InscriptionChoicePage() {
   const forms = [
     {
       type: "simple",
-      href: "/inscription/simple",
+      href: "/inscription/cours",
       active: simpleActive,
       icon: "📚",
       badge: t("register.simple.badge"),
