@@ -59,9 +59,14 @@ export async function middleware(request) {
 
   // Le site vitrine est servi à la racine : /site/... redirige vers /...
   if (pathname === '/site' || pathname.startsWith('/site/')) {
-    const url = request.nextUrl.clone();
-    url.pathname = pathname.slice(5) || '/';
-    return NextResponse.redirect(url, 301);
+    const rootPath = pathname.slice(5) || '/';
+    if (isSiteRootPath(rootPath)) {
+      const url = request.nextUrl.clone();
+      url.pathname = rootPath.replace(/(.)\/$/, '$1');
+      return NextResponse.redirect(url, 301);
+    }
+    // Autre /site/<article> : la page renvoie vers /blog/<article>.
+    return NextResponse.next();
   }
   // Il reste visible pendant la maintenance de la plateforme.
   if (isSiteRootPath(pathname)) {
