@@ -222,7 +222,7 @@ export default function FormBuilderPage() {
         <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4">Activation des Formulaires Publics</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {[
-            { key: 'simpleFormActive', icon: '📚', label: 'Formulaire Simple', desc: 'Cours réguliers — toute l\'année', href: '/inscription/simple', color: '#003366' },
+            { key: 'simpleFormActive', icon: '📚', label: 'Formulaire Cours', desc: 'Inscription aux cours (A1 à C1, packs) — toute l\'année', href: '/inscription/cours', color: '#003366' },
             { key: 'osdFormActive', icon: '🎓', label: 'Formulaire ÖSD', desc: 'Examens ÖSD — période spéciale', href: '/inscription/osd', color: '#D4AF37' }
           ].map(({ key, icon, label, desc, href, color }) => {
             const isOn = settings[key];

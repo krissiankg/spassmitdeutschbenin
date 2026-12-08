@@ -645,9 +645,9 @@
     "simple": {
       "badge": "Toute l'année",
       "title": "Inscription aux Cours",
-      "subtitle": "Formulaire d'inscription simple",
-      "description": "Rejoignez nos cours réguliers d'allemand. Choisissez votre niveau (A1 à B2), vos modules et commencez votre apprentissage à votre rythme.",
-      "features": ["Cours hebdomadaires", "Tous niveaux acceptés", "Inscription ouverte"],
+      "subtitle": "Niveaux A1 à C1 et packs",
+      "description": "Rejoignez nos cours d'allemand. Choisissez votre niveau (A1 à C1) ou un pack, votre ville, et nous vous rappelons pour fixer la date de début.",
+      "features": ["Cours intensifs", "Six villes au Bénin", "Inscription ouverte toute l'année"],
       "cta": "Commencer l'inscription →",
       "disabledMsg": "Les inscriptions aux cours ne sont pas disponibles pour le moment."
     },

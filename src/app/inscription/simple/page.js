@@ -1,6 +1,6 @@
-"use client";
-import InscriptionForm from "@/components/inscription/InscriptionForm";
+import { redirect } from "next/navigation";
 
+// L'ancien formulaire « simple » est remplacé par l'inscription aux cours.
 export default function InscriptionSimplePage() {
-  return <InscriptionForm formType="SIMPLE" />;
+  redirect("/inscription/cours");
 }
