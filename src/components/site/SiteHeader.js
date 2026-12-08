@@ -14,7 +14,7 @@ export default function SiteHeader({ prefix, platformUrl, links: inscription, os
     { href: `${prefix}/nos-formations`, label: "Nos formations" },
     { href: `${prefix}/blog`, label: "Blog" },
     { href: `${prefix}/contact`, label: "Contact" },
-    { href: platformUrl || "/", label: "Résultats", external: true },
+    { href: `${prefix}/resultats`, label: "Résultats" },
   ];
   const login = `${platformUrl}/connexion`;
   const results = `${platformUrl}/consultation`;
