@@ -49,6 +49,7 @@ export default function SiteFooter({ prefix, platformUrl, logo, badge, contact }
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row gap-3 justify-between text-xs text-white/60">
           <p>© {year} Spass Mit Deutsch Bénin. Tous droits réservés.</p>
+          <p>SMD version 2 produit par{" "}<a href="https://offre.guelichweb.online/" target="_blank" rel="noopener" className="font-semibold text-[#D4AF37] hover:underline">Guelichweb</a></p>
           <div className="flex gap-5">
             <a href={`${platformUrl}/legal`} className="hover:text-white">Mentions légales</a>
             <a href={`${platformUrl}/privacy`} className="hover:text-white">Confidentialité</a>
