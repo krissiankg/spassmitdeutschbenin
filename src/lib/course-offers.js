@@ -2,12 +2,7 @@ import prisma from "@/lib/prisma";
 import { LEVELS, PACKS } from "@/lib/site-content";
 
 // Offres de cours affichées sur le site et dans le formulaire d'inscription aux cours.
-// Source : Admin > Cours (table Course). Tant qu'aucun cours n'y est créé, on utilise
-// les tarifs du site (src/lib/site-content.js).
-
-const LEVEL_CODES = LEVELS.map((l) => l.code);
-
-const slug = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "");
+// Source : src/lib/site-content.js (LEVELS et PACKS).
 
 function defaultOffers() {
   return [
@@ -33,34 +28,12 @@ function defaultOffers() {
 }
 
 export async function getCourseOffers() {
-  try {
-    const courses = await prisma.course.findMany({ where: { isActive: true }, orderBy: [{ level: "asc" }, { price: "asc" }] });
-    if (!courses.length) return { offers: defaultOffers(), fromAdmin: false };
-    const offers = courses.map((c) => {
-      const isLevel = LEVEL_CODES.includes(String(c.level).toUpperCase()) && !/pack/i.test(c.name);
-      return {
-        key: isLevel ? String(c.level).toUpperCase() : slug(c.name),
-        courseId: c.id,
-        kind: isLevel ? "level" : "pack",
-        level: String(c.level).toUpperCase(),
-        name: c.name,
-        price: c.price,
-        duration: c.duration,
-      };
-    });
-    // Un seul cours « niveau » par code : on garde le premier (le moins cher).
-    const seen = new Set();
-    return {
-      offers: offers.filter((o) => (o.kind === "pack" ? true : !seen.has(o.key) && seen.add(o.key))),
-      fromAdmin: true,
-    };
-  } catch (e) {
-    console.error("getCourseOffers:", e);
-    return { offers: defaultOffers(), fromAdmin: false };
-  }
+  // Les tarifs des cours sont ceux du site (115 000 FCFA pour A1, etc.).
+  // Admin > Cours contient des cours de test et d'autres tarifs : on ne s'en sert pas ici.
+  return { offers: defaultOffers(), fromAdmin: false };
 }
 
-/** Prix d'un niveau ou d'un pack du site, d'après les offres (Admin > Cours ou valeurs du site). */
+/** Prix d'un niveau ou d'un pack du site, d'après les offres . */
 export function priceFor(offers, key) {
   return offers.find((o) => o.key === key)?.price ?? null;
 }

@@ -2,10 +2,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Mail, Phone, Menu, X, PenLine, GraduationCap, ArrowRight } from "lucide-react";
+import { Mail, Phone, Menu, X, PenLine, GraduationCap, ArrowRight, LogIn, Search } from "lucide-react";
 import Facebook from "@/components/site/FacebookIcon";
 
-export default function SiteHeader({ prefix, links: inscription, osd, logo, contact }) {
+export default function SiteHeader({ prefix, platformUrl, links: inscription, osd, logo, contact }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const links = [
@@ -14,9 +14,12 @@ export default function SiteHeader({ prefix, links: inscription, osd, logo, cont
     { href: `${prefix}/nos-formations`, label: "Nos formations" },
     { href: `${prefix}/blog`, label: "Blog" },
     { href: `${prefix}/contact`, label: "Contact" },
+    { href: platformUrl || "/", label: "Résultats", external: true },
   ];
+  const login = `${platformUrl}/connexion`;
+  const results = `${platformUrl}/consultation`;
   const home = prefix || "/";
-  const isActive = (href) => (href === home ? pathname === home || pathname === `${home}/` : pathname.startsWith(href));
+  const isActive = (l) => !l.external && (l.href === home ? pathname === home || pathname === `${home}/` : pathname.startsWith(l.href));
 
   return (
     <header className="sticky top-0 z-50">
@@ -48,33 +51,34 @@ export default function SiteHeader({ prefix, links: inscription, osd, logo, cont
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logo} alt="Spass Mit Deutsch Bénin" className="h-12 w-auto" />
           </Link>
-          <ul className="hidden lg:flex items-center gap-1">
+          <ul className="hidden xl:flex items-center gap-0.5">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className={`px-4 py-2 rounded-lg font-semibold transition-colors ${isActive(l.href) ? "text-[#003366] bg-[#003366]/5" : "text-gray-600 hover:text-[#003366]"}`}>
+                <Link href={l.href} className={`whitespace-nowrap px-3 py-2 rounded-lg font-semibold transition-colors ${isActive(l) ? "text-[#003366] bg-[#003366]/5" : "text-gray-600 hover:text-[#003366]"}`}>
                   {l.label}
                 </Link>
               </li>
             ))}
           </ul>
           <div className="flex items-center gap-2">
-            {osd?.open && (
-              <a href={inscription.osd} className="hidden xl:inline-flex items-center gap-2 border-2 border-[#003366] text-[#003366] font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-[#003366] hover:text-white transition">
-                <GraduationCap size={16} /> Examen ÖSD
-              </a>
-            )}
-            <a href={inscription.cours} className="hidden sm:inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide text-sm px-5 py-3 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] hover:-translate-y-0.5 transition-all">
-              <PenLine size={16} /> S&apos;inscrire à un cours
+            <a href={login} className="hidden lg:inline-flex whitespace-nowrap items-center gap-1.5 text-[#003366] font-bold text-sm px-3 py-2.5 rounded-xl border-2 border-[#003366]/15 hover:border-[#003366] transition">
+              <LogIn size={16} /> <span className="hidden 2xl:inline">Se connecter</span><span className="2xl:hidden">Connexion</span>
             </a>
-            <button onClick={() => setOpen(!open)} className="lg:hidden p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Menu" aria-expanded={open}>
+            <a href={results} className="hidden lg:inline-flex whitespace-nowrap items-center gap-1.5 bg-[#003366] text-white font-bold text-sm px-4 py-3 rounded-xl hover:bg-[#002244] transition">
+              <Search size={16} /> <span className="hidden 2xl:inline">Consulter mes résultats</span><span className="2xl:hidden">Mes résultats</span>
+            </a>
+            <a href={inscription.cours} className="hidden sm:inline-flex whitespace-nowrap items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide text-sm px-4 py-3 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] hover:-translate-y-0.5 transition-all">
+              <PenLine size={16} /> S&apos;inscrire
+            </a>
+            <button onClick={() => setOpen(!open)} className="xl:hidden p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Menu" aria-expanded={open}>
               {open ? <X size={26} /> : <Menu size={26} />}
             </button>
           </div>
         </div>
         {open && (
-          <div className="lg:hidden border-t border-gray-100 bg-white px-4 pb-6 pt-2">
+          <div className="xl:hidden border-t border-gray-100 bg-white px-4 pb-6 pt-2">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className={`block py-3 border-b border-gray-50 font-semibold ${isActive(l.href) ? "text-[#003366]" : "text-gray-600"}`}>
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className={`block py-3 border-b border-gray-50 font-semibold ${isActive(l) ? "text-[#003366]" : "text-gray-600"}`}>
                 {l.label}
               </Link>
             ))}
@@ -86,6 +90,10 @@ export default function SiteHeader({ prefix, links: inscription, osd, logo, cont
                 <GraduationCap size={16} /> S&apos;inscrire à l&apos;examen ÖSD
               </a>
             )}
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <a href={results} className="flex items-center justify-center gap-2 bg-[#003366] text-white font-bold py-3 rounded-xl text-sm"><Search size={16} /> Mes résultats</a>
+              <a href={login} className="flex items-center justify-center gap-2 border-2 border-[#003366] text-[#003366] font-bold py-3 rounded-xl text-sm"><LogIn size={16} /> Se connecter</a>
+            </div>
             <a href={`tel:${contact.phones[0].replace(/\s/g, "")}`} className="mt-3 flex items-center justify-center gap-2 text-[#003366] font-semibold py-2"><Phone size={16} /> {contact.phones[0]}</a>
           </div>
         )}

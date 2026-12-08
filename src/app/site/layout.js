@@ -20,7 +20,7 @@ export default async function SiteLayout({ children }) {
   const osd = await getOsdStatus();
   return (
     <div className="min-h-screen flex flex-col bg-white text-gray-800 [color-scheme:light]">
-      <SiteHeader prefix={prefix} links={links} osd={osd} logo={IMG.logo} contact={CONTACT} />
+      <SiteHeader prefix={prefix} platformUrl={platformUrl} links={links} osd={osd} logo={IMG.logo} contact={CONTACT} />
       <main className="flex-1">{children}</main>
       <SiteFooter prefix={prefix} platformUrl={platformUrl} logo={IMG.logo} badge={IMG.footerBadge} contact={CONTACT} />
     </div>
