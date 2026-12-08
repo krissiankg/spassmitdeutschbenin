@@ -5,6 +5,7 @@ import { getSitePrefix } from "@/lib/site-prefix";
 import { getPosts } from "@/lib/blog";
 import { CtaBand, Eyebrow, SectionTitle } from "@/components/site/ui";
 import PostCard from "@/components/site/PostCard";
+import ProgramTiles from "@/components/site/ProgramTiles";
 
 const ICONS = { Heart, Lightbulb, BadgeCheck, MapPin };
 
@@ -57,18 +58,7 @@ export default async function SiteHome() {
       {/* Le meilleur centre de formation */}
       <section className="max-w-7xl mx-auto px-6 py-20 md:py-24">
         <SectionTitle center eyebrow="Le meilleur centre de formation" title="Épanouissez-vous en apprenant l'allemand !" text="Des cours du niveau A1 au C1 avec une méthode interactive, la préparation aux certifications ÖSD, TELC, Goethe et ECL, et un accompagnement personnalisé." />
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {PROGRAMS.map((p, i) => (
-            <div key={p.title} className="group rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-[#D4AF37]/40 transition-all">
-              <div className="mx-auto h-20 w-20 rounded-2xl bg-[#003366]/5 flex items-center justify-center group-hover:bg-[#D4AF37]/15 transition">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={IMG.home.programTiles[i]} alt="" className="h-12 w-12 object-contain" />
-              </div>
-              <h3 className="mt-5 font-bold text-[#003366]">{p.title}</h3>
-              <p className="mt-2 text-sm text-gray-600 leading-relaxed">{p.text}</p>
-            </div>
-          ))}
-        </div>
+        <ProgramTiles programs={PROGRAMS} />
       </section>
 
       {/* Services */}
