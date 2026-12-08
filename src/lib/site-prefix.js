@@ -2,15 +2,15 @@ import { headers } from "next/headers";
 import { isSiteHost } from "@/lib/site-host";
 import { PLATFORM_URL } from "@/lib/site-content";
 
-/** "" sur le domaine public, "/site" ailleurs (plateforme, local). */
+/** Le site est servi à la racine sur tous les domaines (voir src/middleware.js). */
 export function getSitePrefix() {
-  const h = headers();
-  return isSiteHost(h.get("x-forwarded-host") || h.get("host")) ? "" : "/site";
+  return "";
 }
 
-/** Adresse de la plateforme : relative quand le site est servi par la plateforme elle-même (aperçu, local). */
+/** Adresse de la plateforme : absolue sur le domaine public (www), relative ailleurs. */
 export function getPlatformBase() {
-  return getSitePrefix() ? "" : PLATFORM_URL;
+  const h = headers();
+  return isSiteHost(h.get("x-forwarded-host") || h.get("host")) ? PLATFORM_URL : "";
 }
 
 /** Liens d'inscription du site vitrine. */

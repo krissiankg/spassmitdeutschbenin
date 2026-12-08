@@ -1,5 +1,6 @@
-// Le site vitrine vit sous /site. Sur le domaine public (www), le middleware
-// sert ces pages à la racine : www.spassmitdeutschbenin.com/contact -> /site/contact.
+// Le site vitrine vit sous /site, mais le middleware le sert à la racine :
+// platform.spassmitdeutschbenin.com/contact -> /site/contact. Sur le domaine
+// public (www), toute adresse hors plateforme est servie par le site.
 
 const DEFAULT_SITE_HOSTS = "www.spassmitdeutschbenin.com,spassmitdeutschbenin.com";
 
@@ -17,4 +18,12 @@ export function isSiteHost(host) {
 
 export function isSitePath(pathname) {
   return pathname === "/site" || pathname.startsWith("/site/") || pathname.startsWith("/site-images/");
+}
+
+const SITE_ROOT_PAGES = ["/a-propos-de-nous", "/nos-formations", "/contact", "/resultats", "/blog"];
+
+/** Pages du site vitrine servies à la racine sur tous les domaines. */
+export function isSiteRootPath(pathname) {
+  if (pathname === "/") return true;
+  return SITE_ROOT_PAGES.some((p) => pathname === p || pathname === `${p}/` || pathname.startsWith(`${p}/`));
 }
