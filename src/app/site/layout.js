@@ -1,0 +1,24 @@
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
+import { CONTACT, IMG, PLATFORM_URL } from "@/lib/site-content";
+import { getSitePrefix } from "@/lib/site-prefix";
+
+export const metadata = {
+  title: {
+    default: "Spass Mit Deutsch Bénin | Centre de formation en langue allemande",
+    template: "%s | Spass Mit Deutsch Bénin",
+  },
+  description:
+    "Apprenez l'allemand au Bénin, du niveau A1 au C1. Préparation aux examens ÖSD, TELC, Goethe et ECL à Cotonou, Calavi, Parakou, Bohicon, Porto-Novo et Natitingou.",
+};
+
+export default function SiteLayout({ children }) {
+  const prefix = getSitePrefix();
+  return (
+    <div className="min-h-screen flex flex-col bg-white text-gray-800 [color-scheme:light]">
+      <SiteHeader prefix={prefix} platformUrl={PLATFORM_URL} logo={IMG.logo} contact={CONTACT} />
+      <main className="flex-1">{children}</main>
+      <SiteFooter prefix={prefix} platformUrl={PLATFORM_URL} logo={IMG.logo} badge={IMG.footerBadge} contact={CONTACT} />
+    </div>
+  );
+}

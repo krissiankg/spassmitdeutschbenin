@@ -1,0 +1,76 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Mail, Phone, Menu, X, PenLine } from "lucide-react";
+import Facebook from "@/components/site/FacebookIcon";
+
+export default function SiteHeader({ prefix, platformUrl, logo, contact }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const links = [
+    { href: prefix || "/", label: "Accueil" },
+    { href: `${prefix}/a-propos-de-nous`, label: "À propos de nous" },
+    { href: `${prefix}/nos-formations`, label: "Nos formations" },
+    { href: `${prefix}/blog`, label: "Blog" },
+    { href: `${prefix}/contact`, label: "Contact" },
+  ];
+  const home = prefix || "/";
+  const isActive = (href) => (href === home ? pathname === home || pathname === `${home}/` : pathname.startsWith(href));
+
+  return (
+    <header className="sticky top-0 z-50">
+      <div className="hidden md:block bg-[#003366] text-white/90 text-sm">
+        <div className="max-w-7xl mx-auto px-6 h-10 flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <a href={`mailto:${contact.email}`} className="flex items-center gap-2 hover:text-[#D4AF37]"><Mail size={15} /> {contact.email}</a>
+            <a href={`tel:${contact.phones[0].replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-[#D4AF37]"><Phone size={15} /> {contact.phones[0]} / {contact.phones[1].replace("+229 ", "")}</a>
+          </div>
+          <div className="flex items-center gap-5">
+            <span className="text-white/70">Apprenez l&apos;allemand avec des professionnels</span>
+            <a href={contact.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:text-[#D4AF37]"><Facebook size={16} /></a>
+          </div>
+        </div>
+      </div>
+      <div className="h-1 flex"><span className="flex-1 bg-black" /><span className="flex-1 bg-[#DD0000]" /><span className="flex-1 bg-[#FFCE00]" /></div>
+      <nav className="bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+          <Link href={home} className="flex items-center gap-3 shrink-0" onClick={() => setOpen(false)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logo} alt="Spass Mit Deutsch Bénin" className="h-12 w-auto" />
+          </Link>
+          <ul className="hidden lg:flex items-center gap-1">
+            {links.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={`px-4 py-2 rounded-lg font-semibold transition-colors ${isActive(l.href) ? "text-[#003366] bg-[#003366]/5" : "text-gray-600 hover:text-[#003366]"}`}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center gap-2">
+            <a href={`${platformUrl}/inscription`} className="hidden sm:inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide text-sm px-5 py-3 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] hover:-translate-y-0.5 transition-all">
+              <PenLine size={16} /> S&apos;inscrire
+            </a>
+            <button onClick={() => setOpen(!open)} className="lg:hidden p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Menu" aria-expanded={open}>
+              {open ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
+        </div>
+        {open && (
+          <div className="lg:hidden border-t border-gray-100 bg-white px-4 pb-6 pt-2">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className={`block py-3 border-b border-gray-50 font-semibold ${isActive(l.href) ? "text-[#003366]" : "text-gray-600"}`}>
+                {l.label}
+              </Link>
+            ))}
+            <a href={`${platformUrl}/inscription`} className="mt-4 flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase py-3 rounded-xl">
+              <PenLine size={16} /> S&apos;inscrire
+            </a>
+            <a href={`tel:${contact.phones[0].replace(/\s/g, "")}`} className="mt-3 flex items-center justify-center gap-2 text-[#003366] font-semibold py-2"><Phone size={16} /> {contact.phones[0]}</a>
+          </div>
+        )}
+      </nav>
+    </header>
+  );
+}

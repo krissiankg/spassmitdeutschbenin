@@ -65,3 +65,19 @@
   background: linear-gradient(to right, #000000 33%, #DD0000 33%, #DD0000 66%, #FFCC00 66%);
 }
 
+
+/* Articles du blog (site vitrine) */
+.site-prose { @apply text-lg leading-relaxed text-gray-700; }
+.site-prose > * + * { @apply mt-5; }
+.site-prose h2 { @apply mt-12 text-2xl md:text-3xl font-extrabold text-[#003366]; }
+.site-prose h3 { @apply mt-10 text-xl md:text-2xl font-bold text-[#003366]; }
+.site-prose h4 { @apply mt-8 text-lg font-bold text-[#003366]; }
+.site-prose a { @apply text-[#00509e] font-semibold underline underline-offset-4; }
+.site-prose ul { @apply list-disc pl-6 space-y-2; }
+.site-prose ol { @apply list-decimal pl-6 space-y-2; }
+.site-prose strong { @apply text-[#003366]; }
+.site-prose blockquote { @apply border-l-4 border-[#D4AF37] bg-[#f5f8fc] rounded-r-xl px-6 py-4 italic; }
+.site-prose img { @apply rounded-2xl my-8 h-auto max-w-full; }
+.site-prose figure { @apply my-8; }
+.site-prose table { @apply w-full text-base border border-gray-200; }
+.site-prose th, .site-prose td { @apply border border-gray-200 px-4 py-2; }

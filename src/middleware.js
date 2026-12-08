@@ -1,6 +1,29 @@
 import { getToken } from 'next-auth/jwt';
 import { NextResponse } from 'next/server';
 import { isAdminPath, isAdminPrincipal, isAdminSessionApi, isInscriptionPreviewPath, isMaintenanceMode } from '@/lib/maintenance';
+import { isSiteHost, isSitePath } from '@/lib/site-host';
+
+const PLATFORM_URL = (process.env.NEXT_PUBLIC_PLATFORM_URL || 'https://platform.spassmitdeutschbenin.com').replace(/\/$/, '');
+const PLATFORM_PREFIXES = ['/inscription', '/consultation', '/connexion', '/login', '/admin', '/lms', '/forgot-password', '/reset-password', '/legal', '/privacy'];
+
+/** Domaine public (www) : sert le site vitrine à la racine, renvoie le reste vers la plateforme. */
+function handleSiteHost(request) {
+  const { pathname, search } = request.nextUrl;
+  if (pathname.startsWith('/api/') || pathname.startsWith('/site-images/') || /\.[a-z0-9]+$/i.test(pathname)) {
+    return NextResponse.next();
+  }
+  if (pathname === '/site' || pathname.startsWith('/site/')) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(5) || '/';
+    return NextResponse.redirect(url, 301);
+  }
+  if (PLATFORM_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return NextResponse.redirect(`${PLATFORM_URL}${pathname}${search}`, 302);
+  }
+  const url = request.nextUrl.clone();
+  url.pathname = pathname === '/' ? '/site' : `/site${pathname.replace(/\/$/, '')}`;
+  return NextResponse.rewrite(url);
+}
 
 async function staffSessionAllowed(request, pathname) {
   if (!isAdminSessionApi(pathname)) return false;
@@ -27,6 +50,15 @@ export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
   if (pathname === "/api/site-status") {
+    return NextResponse.next();
+  }
+
+  if (isSiteHost(request.headers.get('x-forwarded-host') || request.headers.get('host'))) {
+    return handleSiteHost(request);
+  }
+
+  // Le site vitrine reste visible pendant la maintenance de la plateforme.
+  if (isSitePath(pathname)) {
     return NextResponse.next();
   }
 
