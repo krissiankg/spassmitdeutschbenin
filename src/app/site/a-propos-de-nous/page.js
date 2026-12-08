@@ -38,9 +38,9 @@ export default function AboutPage() {
       </section>
 
       <section className="bg-[#003366]">
-        <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {STATS.map((s, i) => (
-            <div key={s.label} className="flex items-center gap-4 rounded-2xl bg-white/5 border border-white/10 p-5">
+            <div key={s.label} className="min-w-0 flex items-center gap-4 rounded-2xl bg-white/5 border border-white/10 p-5">
               <div className="h-14 w-14 shrink-0 rounded-xl bg-white flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={IMG.about.stats[i]} alt="" className="h-9 w-9 object-contain" />

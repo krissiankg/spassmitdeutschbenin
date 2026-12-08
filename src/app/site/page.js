@@ -96,7 +96,7 @@ export default async function SiteHome() {
                 </div>
               ))}
             </div>
-            <Link href={`${prefix}/a-propos-de-nous`} className="mt-8 inline-flex items-center gap-2 font-bold text-[#003366] hover:gap-3 transition-all">
+            <Link href={`${prefix}/a-propos-de-nous`} className="mt-8 inline-flex items-center gap-2 py-2 font-bold text-[#003366] hover:gap-3 transition-all">
               En savoir plus <ArrowRight size={18} />
             </Link>
           </div>
@@ -129,7 +129,7 @@ export default async function SiteHome() {
         <div className="max-w-7xl mx-auto px-6 py-20 md:py-24">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <SectionTitle light eyebrow="Nos formations" title="Un niveau pour chaque objectif" text={RHYTHM} />
-            <Link href={`${prefix}/nos-formations`} className="inline-flex items-center gap-2 font-bold text-[#D4AF37] hover:gap-3 transition-all shrink-0">Tous les détails et les packs <ArrowRight size={18} /></Link>
+            <Link href={`${prefix}/nos-formations`} className="inline-flex items-center gap-2 py-2 font-bold text-[#D4AF37] hover:gap-3 transition-all shrink-0">Tous les détails et les packs <ArrowRight size={18} /></Link>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {LEVELS.map((l) => (
@@ -185,7 +185,7 @@ export default async function SiteHome() {
         <section className="max-w-7xl mx-auto px-6 py-20 md:py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <SectionTitle eyebrow="Blog" title="Dernières nouvelles" />
-            <Link href={`${prefix}/blog`} className="inline-flex items-center gap-2 font-bold text-[#003366] hover:gap-3 transition-all">Tous les articles <ArrowRight size={18} /></Link>
+            <Link href={`${prefix}/blog`} className="inline-flex items-center gap-2 py-2 font-bold text-[#003366] hover:gap-3 transition-all">Tous les articles <ArrowRight size={18} /></Link>
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {posts.map((p) => <PostCard key={p.slug} post={p} prefix={prefix} />)}

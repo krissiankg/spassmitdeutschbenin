@@ -68,7 +68,7 @@ export function CtaBand({ prefix, title = "Prêt à commencer votre aventure en 
           </div>
         </div>
         {prefix !== undefined && (
-          <Link href={`${prefix}/nos-formations`} className="relative mt-8 inline-flex items-center gap-2 text-[#D4AF37] font-semibold hover:gap-3 transition-all">
+          <Link href={`${prefix}/nos-formations`} className="relative mt-6 inline-flex items-center gap-2 py-2 text-[#D4AF37] font-semibold hover:gap-3 transition-all">
             Voir les formations et les tarifs <ArrowRight size={18} />
           </Link>
         )}

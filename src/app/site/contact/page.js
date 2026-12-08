@@ -20,14 +20,14 @@ export default function ContactPage() {
           <div className="h-12 w-12 rounded-xl bg-[#003366] text-[#D4AF37] flex items-center justify-center"><Phone size={22} /></div>
           <h2 className="mt-4 text-lg font-bold text-[#003366]">Téléphone</h2>
           <ul className="mt-2 space-y-1">
-            {CONTACT.phones.map((p) => (<li key={p}><a href={`tel:${p.replace(/\s/g, "")}`} className="text-gray-700 hover:text-[#003366] font-semibold">{p}</a></li>))}
+            {CONTACT.phones.map((p) => (<li key={p}><a href={`tel:${p.replace(/\s/g, "")}`} className="inline-block py-1.5 text-gray-700 hover:text-[#003366] font-semibold">{p}</a></li>))}
           </ul>
         </div>
         <div className="rounded-2xl bg-white p-7 shadow-xl border border-gray-100">
           <div className="h-12 w-12 rounded-xl bg-[#003366] text-[#D4AF37] flex items-center justify-center"><Mail size={22} /></div>
           <h2 className="mt-4 text-lg font-bold text-[#003366]">E-mail</h2>
-          <a href={`mailto:${CONTACT.email}`} className="mt-2 block text-gray-700 hover:text-[#003366] font-semibold">{CONTACT.email}</a>
-          <a href={CONTACT.facebook} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#1877F2]"><Facebook size={18} /> Suivez-nous sur Facebook</a>
+          <a href={`mailto:${CONTACT.email}`} className="mt-2 block py-1.5 text-gray-700 hover:text-[#003366] font-semibold break-all">{CONTACT.email}</a>
+          <a href={CONTACT.facebook} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#1877F2]"><Facebook size={18} /> Suivez-nous sur Facebook</a>
         </div>
         <div className="rounded-2xl bg-[#003366] text-white p-7 shadow-xl">
           <div className="h-12 w-12 rounded-xl bg-[#D4AF37] text-[#003366] flex items-center justify-center"><PenLine size={22} /></div>
