@@ -9,7 +9,7 @@ Cette application Next.js 14 permet de centraliser l'inscription des candidats, 
 
 ![Aperçu de la plateforme Spass mit Deutsch Bénin](docs/apercu.jpg)
 
-### Ce que j'ai construit
+## Ce que j'ai construit
 
 - Conçu et développé toute la plateforme, du site public jusqu'à l'administration interne.
 - Remplacé les tableurs et les reçus papier du centre par un seul outil : inscriptions, notes ÖSD, résultats en ligne et paiements.
