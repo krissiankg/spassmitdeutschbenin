@@ -7,6 +7,14 @@ Cette application Next.js 14 permet de centraliser l'inscription des candidats, 
 - **Site Principal** : [www.spassmitdeutschbenin.com](https://www.spassmitdeutschbenin.com/)
 - **Plateforme (SMD v1)** : [platform.spassmitdeutschbenin.com](https://platform.spassmitdeutschbenin.com/)
 
+![Aperçu de la plateforme Spass mit Deutsch Bénin](docs/apercu.jpg)
+
+### Ce que j'ai construit
+
+- Conçu et développé toute la plateforme, du site public jusqu'à l'administration interne.
+- Remplacé les tableurs et les reçus papier du centre par un seul outil : inscriptions, notes ÖSD, résultats en ligne et paiements.
+- Mis en place des accès par rôle (secrétariat, comptabilité, direction) et un journal d'audit sur les données sensibles.
+
 ---
 
 ## 🚀 Fonctionnalités Clés
@@ -48,7 +56,7 @@ Cette application Next.js 14 permet de centraliser l'inscription des candidats, 
 
 ### 1. Cloner le projet
 ```bash
-git clone https://github.com/krissiank/spassmitdeutschbenin.git
+git clone https://github.com/krissiankg/spassmitdeutschbenin.git
 cd spassmitdeutschbenin
 ```
 
