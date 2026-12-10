@@ -10,6 +10,12 @@ export default function InscriptionChoicePage() {
   const { t } = useTranslations();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [offre, setOffre] = useState("");
+
+  useEffect(() => {
+    const o = new URLSearchParams(window.location.search).get("offre");
+    if (o && /^[A-Za-z0-9_-]{1,30}$/.test(o)) setOffre(o);
+  }, []);
 
   useEffect(() => {
     fetch("/api/form-settings")
@@ -52,7 +58,7 @@ export default function InscriptionChoicePage() {
   const forms = [
     {
       type: "simple",
-      href: "/inscription/cours",
+      href: offre ? `/inscription/cours?offre=${encodeURIComponent(offre)}` : "/inscription/cours",
       active: simpleActive,
       icon: "📚",
       badge: t("register.simple.badge"),

@@ -133,7 +133,7 @@ export default async function SiteHome() {
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {LEVELS.map((l) => (
-              <a href={links.inscription} key={l.code} className="block rounded-2xl bg-white/5 border border-white/10 p-6 hover:bg-white/10 hover:border-[#D4AF37]/50 transition">
+              <a href={`${links.inscription}?offre=${l.code}`} key={l.code} className="block rounded-2xl bg-white/5 border border-white/10 p-6 hover:bg-white/10 hover:border-[#D4AF37]/50 transition">
                 <p className="text-4xl font-extrabold text-[#D4AF37]">{l.code}</p>
                 <p className="mt-1 text-sm text-white/70">{l.name}</p>
                 <p className="mt-5 flex items-center gap-2 text-sm text-white/80"><Clock size={15} /> {l.months} mois · {l.units} unités</p>
