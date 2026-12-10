@@ -16,5 +16,5 @@ export function getPlatformBase() {
 /** Liens d'inscription du site vitrine. */
 export function getInscriptionLinks() {
   const base = getPlatformBase();
-  return { cours: `${base}/inscription/cours`, osd: `${base}/inscription/osd` };
+  return { inscription: `${base}/inscription`, cours: `${base}/inscription/cours`, osd: `${base}/inscription/osd` };
 }

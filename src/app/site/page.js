@@ -33,7 +33,7 @@ export default async function SiteHome() {
               Le centre de référence pour apprendre l&apos;allemand au Bénin : des cours du niveau A1 au C1, la préparation aux examens internationaux et un accompagnement pour vos projets en Allemagne.
             </p>
             <div className="mt-9 flex flex-col sm:flex-row gap-4">
-              <a href={links.cours} className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide px-8 py-4 rounded-xl shadow-xl shadow-black/20 ring-4 ring-[#D4AF37]/30 hover:bg-[#e0bd45] hover:-translate-y-0.5 transition">
+              <a href={links.inscription} className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide px-8 py-4 rounded-xl shadow-xl shadow-black/20 ring-4 ring-[#D4AF37]/30 hover:bg-[#e0bd45] hover:-translate-y-0.5 transition">
                 <PenLine size={20} /> Inscrivez-vous à un cours
               </a>
               <Link href={`${prefix}/nos-formations`} className="inline-flex items-center justify-center gap-2 border-2 border-white/30 px-8 py-4 rounded-xl font-bold hover:bg-white/10 transition">
@@ -120,7 +120,7 @@ export default async function SiteHome() {
           })}
         </div>
         <div className="mt-10 text-center">
-          <a href={links.cours} className="inline-flex items-center gap-2 bg-[#003366] text-white font-bold px-7 py-4 rounded-xl hover:bg-[#002244] transition"><PenLine size={18} /> S&apos;inscrire à un cours</a>
+          <a href={links.inscription} className="inline-flex items-center gap-2 bg-[#003366] text-white font-bold px-7 py-4 rounded-xl hover:bg-[#002244] transition"><PenLine size={18} /> S&apos;inscrire à un cours</a>
         </div>
       </section>
 
@@ -133,7 +133,7 @@ export default async function SiteHome() {
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {LEVELS.map((l) => (
-              <a href={`${links.cours}?offre=${l.code}`} key={l.code} className="block rounded-2xl bg-white/5 border border-white/10 p-6 hover:bg-white/10 hover:border-[#D4AF37]/50 transition">
+              <a href={links.inscription} key={l.code} className="block rounded-2xl bg-white/5 border border-white/10 p-6 hover:bg-white/10 hover:border-[#D4AF37]/50 transition">
                 <p className="text-4xl font-extrabold text-[#D4AF37]">{l.code}</p>
                 <p className="mt-1 text-sm text-white/70">{l.name}</p>
                 <p className="mt-5 flex items-center gap-2 text-sm text-white/80"><Clock size={15} /> {l.months} mois · {l.units} unités</p>
@@ -149,7 +149,7 @@ export default async function SiteHome() {
       <section className="max-w-7xl mx-auto px-6 py-20 md:py-24 grid gap-14 lg:grid-cols-2 items-center">
         <div>
           <SectionTitle eyebrow="Notre équipe" title="Rencontrez nos formateurs experts" text="Des formateurs qualifiés et expérimentés, passionnés par l'allemand et engagés dans la réussite de chaque apprenant." />
-          <a href={links.cours} className="mt-8 inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold px-7 py-4 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] transition">
+          <a href={links.inscription} className="mt-8 inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold px-7 py-4 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] transition">
             Rejoignez-nous dès maintenant <ArrowRight size={18} />
           </a>
         </div>

@@ -72,7 +72,7 @@ export default async function FormationsPage() {
                 </ul>
                 <div className="mt-auto pt-8 flex items-end justify-between gap-4">
                   <p className="text-2xl font-extrabold text-[#003366]">{formatFcfa(priceFor(offers, l.code) ?? l.price)}</p>
-                  <a href={`${links.cours}?offre=${l.code}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#003366] bg-[#D4AF37] px-4 py-2.5 rounded-xl hover:bg-[#c9a42f] transition"><PenLine size={15} /> S&apos;inscrire</a>
+                  <a href={links.inscription} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#003366] bg-[#D4AF37] px-4 py-2.5 rounded-xl hover:bg-[#c9a42f] transition"><PenLine size={15} /> S&apos;inscrire</a>
                 </div>
               </div>
             ))}
@@ -88,7 +88,7 @@ export default async function FormationsPage() {
                 <ul className="mt-6 space-y-3">
                   {p.items.map((it) => (<li key={it} className="flex gap-3"><CheckCircle2 size={20} className="text-[#D4AF37] shrink-0" /> {it}</li>))}
                 </ul>
-                <a href={`${links.cours}?offre=${p.key}`} className={`mt-8 flex items-center justify-center gap-2 rounded-xl py-3.5 font-extrabold uppercase tracking-wide ${i === 1 ? "bg-[#D4AF37] text-[#003366] hover:bg-[#e0bd45]" : "bg-[#003366] text-white hover:bg-[#002244]"} transition`}><PenLine size={17} /> Choisir ce pack</a>
+                <a href={links.inscription} className={`mt-8 flex items-center justify-center gap-2 rounded-xl py-3.5 font-extrabold uppercase tracking-wide ${i === 1 ? "bg-[#D4AF37] text-[#003366] hover:bg-[#e0bd45]" : "bg-[#003366] text-white hover:bg-[#002244]"} transition`}><PenLine size={17} /> Choisir ce pack</a>
               </div>
             ))}
           </div>

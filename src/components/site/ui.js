@@ -59,7 +59,7 @@ export function CtaBand({ prefix, title = "Prêt à commencer votre aventure en 
             <p className="mt-3 text-white/75 text-lg">{text}</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <a href={getInscriptionLinks().cours} className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide px-7 py-4 rounded-xl shadow-lg shadow-black/20 hover:bg-[#e0bd45] transition">
+            <a href={getInscriptionLinks().inscription} className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide px-7 py-4 rounded-xl shadow-lg shadow-black/20 hover:bg-[#e0bd45] transition">
               <PenLine size={18} /> S&apos;inscrire à un cours
             </a>
             <a href={`tel:${CONTACT.phones[0].replace(/\s/g, "")}`} className="inline-flex items-center justify-center gap-2 border-2 border-white/30 px-7 py-4 rounded-xl font-bold hover:bg-white/10 transition">

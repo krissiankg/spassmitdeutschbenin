@@ -67,7 +67,7 @@ export default function SiteHeader({ prefix, platformUrl, links: inscription, os
             <a href={results} className="hidden lg:inline-flex whitespace-nowrap items-center gap-1.5 bg-[#003366] text-white font-bold text-sm px-4 py-3 rounded-xl hover:bg-[#002244] transition">
               <Search size={16} /> <span className="hidden 2xl:inline">Consulter mes résultats</span><span className="2xl:hidden">Mes résultats</span>
             </a>
-            <a href={inscription.cours} className="hidden sm:inline-flex whitespace-nowrap items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide text-sm px-4 py-3 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] hover:-translate-y-0.5 transition-all">
+            <a href={inscription.inscription} className="hidden sm:inline-flex whitespace-nowrap items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide text-sm px-4 py-3 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] hover:-translate-y-0.5 transition-all">
               <PenLine size={16} /> S&apos;inscrire
             </a>
             <button onClick={() => setOpen(!open)} className="xl:hidden p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Menu" aria-expanded={open}>
@@ -82,7 +82,7 @@ export default function SiteHeader({ prefix, platformUrl, links: inscription, os
                 {l.label}
               </Link>
             ))}
-            <a href={inscription.cours} className="mt-4 flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase py-3 rounded-xl">
+            <a href={inscription.inscription} className="mt-4 flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase py-3 rounded-xl">
               <PenLine size={16} /> S&apos;inscrire à un cours
             </a>
             {osd?.open && (
