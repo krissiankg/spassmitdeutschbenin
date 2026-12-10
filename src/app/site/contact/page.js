@@ -34,7 +34,7 @@ export default function ContactPage() {
           <h2 className="mt-4 text-lg font-bold">Inscription en ligne</h2>
           <p className="mt-2 text-white/75 text-sm">Inscrivez-vous à un cours en quelques minutes.</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <a href={getInscriptionLinks().cours} className="inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold px-5 py-3 rounded-xl hover:bg-[#e0bd45] transition">S&apos;inscrire</a>
+            <a href={getInscriptionLinks().inscription} className="inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold px-5 py-3 rounded-xl hover:bg-[#e0bd45] transition">S&apos;inscrire</a>
             <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border border-white/30 px-5 py-3 rounded-xl font-bold hover:bg-white/10 transition"><MessageCircle size={18} /> WhatsApp</a>
           </div>
         </div>
