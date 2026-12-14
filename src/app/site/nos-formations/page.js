@@ -70,8 +70,8 @@ export default async function FormationsPage() {
                   <li className="flex items-center gap-2"><Clock size={16} className="text-[#D4AF37]" /> {l.units} unités de cours (45 min)</li>
                   <li className="flex items-center gap-2"><CalendarDays size={16} className="text-[#D4AF37]" /> {l.months} mois · 5 jours/semaine · 4 unités/jour</li>
                 </ul>
-                <div className="mt-auto pt-8 flex items-end justify-between gap-4">
-                  <p className="text-2xl font-extrabold text-[#003366]">{formatFcfa(priceFor(offers, l.code) ?? l.price)}</p>
+                <div className="mt-auto pt-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+                  <p className="text-2xl font-extrabold text-[#003366] whitespace-nowrap">{formatFcfa(priceFor(offers, l.code) ?? l.price)}</p>
                   <a href={`${links.inscription}?offre=${l.code}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#003366] bg-[#D4AF37] px-4 py-2.5 rounded-xl hover:bg-[#c9a42f] transition"><PenLine size={15} /> S&apos;inscrire</a>
                 </div>
               </div>
