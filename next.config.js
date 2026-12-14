@@ -1,5 +1,4 @@
 /** @type {import('next').NextConfig} */
-const WP_ORIGIN = process.env.WP_ORIGIN || "https://www.spassmitdeutschbenin.com";
 
 const nextConfig = {
   async redirects() {
@@ -11,11 +10,11 @@ const nextConfig = {
   },
   async rewrites() {
     return {
-      // Photos du site vitrine : un fichier présent dans public/site-images est servi
-      // en priorité ; sinon on le récupère sur l'ancien site WordPress.
+      // Photos du site vitrine : elles sont toutes dans public/site-images
+      // (copiées depuis l'ancien WordPress). Seules les images de démonstration
+      // du thème restent lues sur le site de l'éditeur.
       fallback: [
         { source: "/site-images/demo/:file", destination: "https://thepixelcurve.com/edubin/lp/wp-content/uploads/sites/2/2024/01/:file" },
-        { source: "/site-images/:path*", destination: `${WP_ORIGIN}/wp-content/uploads/:path*` },
       ],
     };
   },

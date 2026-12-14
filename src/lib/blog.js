@@ -1,13 +1,9 @@
 import fs from "fs";
 import path from "path";
 
-// Articles du blog.
-// 1. Les articles enregistrés dans src/content/blog/*.json (import WordPress ou
-//    nouveaux articles) sont prioritaires.
-// 2. Tant que l'ancien site est en ligne, les articles manquants sont lus depuis
-//    son API WordPress (mise en cache 1 h).
-
-const WP_ORIGIN = process.env.WP_ORIGIN || "https://www.spassmitdeutschbenin.com";
+// Articles du blog : un fichier JSON par article dans src/content/blog
+// (les 7 articles de l'ancien WordPress y ont été importés avec
+// scripts/import-wp-blog.mjs ; les nouveaux articles s'ajoutent de la même façon).
 const CONTENT_DIR = path.join(process.cwd(), "src", "content", "blog");
 
 function decodeEntities(str = "") {
@@ -39,11 +35,6 @@ export function cleanHtml(html = "") {
     .replace(/https?:\/\/(www\.)?spassmitdeutschbenin\.com\/wp-content\/uploads\//g, "/site-images/");
 }
 
-function localImage(url) {
-  if (!url) return null;
-  return url.replace(/^https?:\/\/(www\.)?spassmitdeutschbenin\.com\/wp-content\/uploads\//, "/site-images/");
-}
-
 function readLocalPosts() {
   try {
     return fs
@@ -55,38 +46,8 @@ function readLocalPosts() {
   }
 }
 
-function fromWordPress(p) {
-  const media = p._embedded?.["wp:featuredmedia"]?.[0];
-  return {
-    slug: p.slug,
-    title: stripTags(p.title?.rendered),
-    date: p.date,
-    excerpt: stripTags(p.excerpt?.rendered).replace(/\s*\[…\]\s*$/, "…"),
-    image: localImage(media?.source_url),
-    category: p._embedded?.["wp:term"]?.[0]?.[0]?.name || "Éducation",
-    html: p.content?.rendered || "",
-  };
-}
-
-async function readWordPressPosts() {
-  try {
-    const res = await fetch(`${WP_ORIGIN}/wp-json/wp/v2/posts?per_page=50&_embed=1`, {
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return Array.isArray(data) ? data.map(fromWordPress) : [];
-  } catch {
-    return [];
-  }
-}
-
 export async function getPosts() {
-  const local = readLocalPosts();
-  const known = new Set(local.map((p) => p.slug));
-  const remote = (await readWordPressPosts()).filter((p) => !known.has(p.slug));
-  return [...local, ...remote]
+  return readLocalPosts()
     .map((p) => ({ ...p, html: cleanHtml(p.html) }))
     .sort((a, b) => new Date(b.date) - new Date(a.date));
 }
