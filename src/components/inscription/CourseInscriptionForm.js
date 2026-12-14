@@ -248,7 +248,10 @@ export default function CourseInscriptionForm({ offers, cities, initialOffer, in
             </span>
           </span>
           <span className={`mt-3 block text-xs ${active ? "text-white/70" : "text-gray-500"}`}>{o.duration}</span>
-          <span className={`mt-1 block text-lg font-extrabold whitespace-nowrap ${active ? "text-[#D4AF37]" : "text-[#003366]"}`}>{fcfa(o.price)}</span>
+          <span className={`mt-1 flex flex-wrap items-baseline gap-x-1 font-extrabold ${active ? "text-[#D4AF37]" : "text-[#003366]"}`}>
+            <span className="text-base sm:text-lg whitespace-nowrap">{Number(o.price || 0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")}</span>
+            <span className={`text-xs font-bold ${active ? "text-white/70" : "text-gray-400"}`}>FCFA</span>
+          </span>
         </span>
       </motion.button>
     );
