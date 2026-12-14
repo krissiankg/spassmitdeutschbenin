@@ -81,3 +81,15 @@
 .site-prose figure { @apply my-8; }
 .site-prose table { @apply w-full text-base border border-gray-200; }
 .site-prose th, .site-prose td { @apply border border-gray-200 px-4 py-2; }
+
+@keyframes site-shine {
+  0% { transform: translateX(0); }
+  60%, 100% { transform: translateX(400%); }
+}
+@keyframes site-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[site-"] { animation: none !important; }
+}
