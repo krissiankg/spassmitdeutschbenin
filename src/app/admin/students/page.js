@@ -238,7 +238,7 @@ export default function StudentsPage() {
                           <span className="font-bold text-[#003366] dark:text-gray-100 text-sm">{student.firstName} {student.lastName}</span>
                           {student.customData?.source === "site-inscription-cours" && (
                             <span className="block text-[11px] text-gray-500 dark:text-gray-400">
-                              <span className="font-bold text-green-600">Inscription cours</span> · {student.customData.formation} · {student.customData.ville}{student.phone ? ` · ${student.phone}` : ""}
+                              <span className="font-bold text-green-600">Inscription cours</span>{student.customData.mode === "EN_LIGNE" && <span className="ml-1 font-bold text-amber-600">· En ligne</span>} · {student.customData.formation} · {student.customData.ville || student.customData.villeResidence}{student.phone ? ` · ${student.phone}` : ""}
                             </span>
                           )}
                         </div>

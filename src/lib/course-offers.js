@@ -1,5 +1,5 @@
 import prisma from "@/lib/prisma";
-import { LEVELS, PACKS } from "@/lib/site-content";
+import { LEVELS, ONLINE, PACKS } from "@/lib/site-content";
 
 // Offres de cours affichées sur le site et dans le formulaire d'inscription aux cours.
 // Source : src/lib/site-content.js (LEVELS et PACKS).
@@ -24,6 +24,19 @@ function defaultOffers() {
       price: p.price,
       duration: p.highlight,
     })),
+    ...ONLINE.levels.map((o) => {
+      return {
+        key: `EN_LIGNE_${o.code}`,
+        courseId: null,
+        kind: "online",
+        mode: "EN_LIGNE",
+        level: o.code,
+        name: `Cours d'allemand en ligne ${o.code}`,
+        price: o.price,
+        // Durée du présentiel non reprise : le rythme en ligne est précisé par le secrétariat.
+        duration: `En ligne · rentrée le ${ONLINE.startShort}`,
+      };
+    }),
   ];
 }
 

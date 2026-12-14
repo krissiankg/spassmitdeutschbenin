@@ -56,6 +56,7 @@ async function loadLogoDataUrl() {
 }
 
 function formulaLabel(dossier) {
+  if (dossier.formula) return dossier.formula;
   const hasExam = (dossier.modules || []).length > 0;
   const hasPrep = (dossier.prepCourses || []).length > 0;
   if (hasExam && dossier.isComplet) return hasPrep ? "Examen complet + cours préparatoire" : "Examen complet";
@@ -120,7 +121,7 @@ function drawHeader(doc, summary, logo) {
 }
 
 function drawIdentity(doc, summary, y) {
-  const kind = summary.formType === "OSD" ? "Examen ÖSD" : "Cours / préinscription";
+  const kind = summary.kindLabel || (summary.formType === "OSD" ? "Examen ÖSD" : "Cours / préinscription");
   let x = MARGIN;
   x += pill(doc, "EN ATTENTE DE PAIEMENT", x, y, { fill: GOLD_SOFT, color: GOLD_DARK }) + 2;
   pill(doc, kind.toUpperCase(), x, y, { fill: NAVY_SOFT, color: NAVY });
@@ -222,7 +223,7 @@ function drawLines(doc, summary, y, startPage) {
 
   (summary.dossiers || []).forEach((dossier) => {
     const items = [
-      ...(dossier.modules || []).map((item) => ({ ...item, type: "Épreuve" })),
+      ...(dossier.modules || []).map((item) => ({ type: "Épreuve", ...item })),
       ...(dossier.prepCourses || []).map((item) => ({ ...item, type: "Cours prépa." })),
     ];
 
@@ -281,7 +282,31 @@ function drawLines(doc, summary, y, startPage) {
   return y + totalH + 8;
 }
 
-function drawNextSteps(doc, y, startPage) {
+/** Encadré d'information (ex. cours en ligne : se rapprocher du secrétariat). */
+function drawNotice(doc, notice, y, startPage) {
+  if (!notice?.text) return y;
+  setText(doc, { size: 8.5 });
+  const lines = doc.splitTextToSize(notice.text, INNER - 14);
+  const h = 12 + lines.length * 4.2;
+  if (y + h > CONTENT_BOTTOM) {
+    doc.addPage();
+    startPage(doc);
+    y = 16;
+  }
+  doc.setFillColor(...GOLD_SOFT);
+  doc.setDrawColor(...GOLD);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(MARGIN, y, INNER, h, 2, 2, "FD");
+  doc.setFillColor(...GOLD);
+  doc.rect(MARGIN, y + 3, 1.4, h - 6, "F");
+  setText(doc, { size: 8, style: "bold", color: GOLD_DARK });
+  doc.text(String(notice.title || "À NOTER").toUpperCase(), MARGIN + 6, y + 6.5);
+  setText(doc, { size: 8.5, color: INK });
+  doc.text(lines, MARGIN + 6, y + 11.5, { lineHeightFactor: 1.3 });
+  return y + h + 6;
+}
+
+function drawNextSteps(doc, y, startPage, customSteps) {
   const blockH = 40;
   if (y + blockH > CONTENT_BOTTOM) {
     doc.addPage();
@@ -299,7 +324,7 @@ function drawNextSteps(doc, y, startPage) {
   doc.roundedRect(MARGIN, y, leftW, blockH, 2, 2, "FD");
   setText(doc, { size: 8, style: "bold", color: NAVY });
   doc.text("PROCHAINES ÉTAPES", MARGIN + 5, y + 7);
-  const steps = [
+  const steps = customSteps || [
     "Présentez ce document au secrétariat (imprimé ou sur votre téléphone).",
     "Réglez le montant total à la caisse du centre.",
     "Conservez le reçu officiel qui vous sera remis : il confirme votre inscription.",
@@ -363,7 +388,8 @@ function drawSummary(doc, summary, logo) {
   let y = drawHeader(doc, summary, logo);
   y = drawIdentity(doc, summary, y);
   y = drawLines(doc, summary, y, startPage);
-  drawNextSteps(doc, y, startPage);
+  y = drawNotice(doc, summary.notice, y, startPage);
+  drawNextSteps(doc, y, startPage, summary.nextSteps);
   drawFooters(doc);
 }
 
