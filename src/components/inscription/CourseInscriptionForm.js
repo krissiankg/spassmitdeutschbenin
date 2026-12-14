@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import {
-  ArrowLeft, ArrowRight, BookOpen, CalendarDays, CheckCircle2, Download, Info, Laptop, Loader2, Mail, MapPin,
+  ArrowLeft, ArrowRight, BookOpen, CalendarDays, CheckCircle2, ChevronDown, Download, Info, Laptop, Loader2, Mail, MapPin,
   MessageSquare, Phone, Receipt, School, ShieldCheck, User, Wifi,
 } from "lucide-react";
 
@@ -18,13 +18,14 @@ const LEVEL_TONES = {
   C1: "from-[#1f2937] to-[#003366]",
 };
 
-function Field({ label, required, icon: Icon, children, className = "" }) {
+function Field({ label, required, icon: Icon, select = false, children, className = "" }) {
   return (
     <label className={`block ${className}`}>
       <span className="block text-sm font-bold text-gray-700 mb-1.5">{label}{required && <span className="text-[#DD0000]"> *</span>}</span>
       <span className="relative block">
         {Icon && <Icon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />}
         {children}
+        {select && <ChevronDown size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#003366]" />}
       </span>
     </label>
   );
@@ -361,14 +362,14 @@ export default function CourseInscriptionForm({ offers, cities, initialOffer, in
                 </Field>
               ) : (
                 <>
-                  <Field label="Ville" required icon={MapPin}>
-                    <select name="city" value={form.city} onChange={set} required className={`${input} appearance-none`}>
+                  <Field label="Ville" required icon={MapPin} select>
+                    <select name="city" value={form.city} onChange={set} required className={`${input} appearance-none pr-10`}>
                       <option value="">Choisissez une ville</option>
                       {cities.map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
                   </Field>
-                  <Field label="Début souhaité" icon={CalendarDays}>
-                    <select name="startPeriod" value={form.startPeriod} onChange={set} className={`${input} appearance-none`}>
+                  <Field label="Début souhaité" icon={CalendarDays} select>
+                    <select name="startPeriod" value={form.startPeriod} onChange={set} className={`${input} appearance-none pr-10`}>
                       <option value="">Dès que possible</option>
                       <option value="Ce mois-ci">Ce mois-ci</option>
                       <option value="Le mois prochain">Le mois prochain</option>

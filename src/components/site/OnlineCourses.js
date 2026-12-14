@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CalendarDays, Laptop, Users, BookOpenCheck, Receipt, Wifi } from "lucide-react";
 
-const fcfa = (n) => `${Number(n || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ")}`;
+const fcfa = (n) => `${Number(n || 0).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")}`;
 
 const TONES = [
   { ring: "from-[#00509e] to-[#003366]", chip: "bg-[#00509e]/10 text-[#00509e]" },
@@ -27,6 +27,8 @@ function useDaysLeft(iso) {
 /** Section « Cours en ligne » de l'accueil : annonce de la rentrée et cartes de prix animées. */
 export default function OnlineCourses({ start, startISO, levels, coursHref, open = true }) {
   const days = useDaysLeft(startISO);
+  const reduce = useReducedMotion();
+  const loop = (frames, duration) => (reduce ? {} : { animate: frames, transition: { duration, repeat: Infinity } });
   const steps = [
     { Icon: BookOpenCheck, text: "Choisissez votre niveau" },
     { Icon: Users, text: "Remplissez le formulaire" },
@@ -36,8 +38,8 @@ export default function OnlineCourses({ start, startISO, levels, coursHref, open
   return (
     <section id="cours-en-ligne" className="relative overflow-hidden bg-[#001a33] text-white scroll-mt-32">
       <div aria-hidden className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:24px_24px]" />
-      <motion.div aria-hidden animate={{ scale: [1, 1.15, 1], opacity: [0.35, 0.55, 0.35] }} transition={{ duration: 8, repeat: Infinity }} className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#00509e] blur-3xl" />
-      <motion.div aria-hidden animate={{ scale: [1.1, 1, 1.1], opacity: [0.25, 0.4, 0.25] }} transition={{ duration: 9, repeat: Infinity }} className="absolute -bottom-32 right-0 h-[28rem] w-[28rem] rounded-full bg-[#D4AF37] blur-3xl" />
+      <motion.div aria-hidden {...loop({ scale: [1, 1.15, 1], opacity: [0.35, 0.55, 0.35] }, 8)} className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#00509e] blur-3xl" />
+      <motion.div aria-hidden {...loop({ scale: [1.1, 1, 1.1], opacity: [0.25, 0.4, 0.25] }, 9)} className="absolute -bottom-32 right-0 h-[28rem] w-[28rem] rounded-full bg-[#D4AF37] blur-3xl" />
 
       <div className="relative max-w-7xl mx-auto px-6 py-20 md:py-24">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] items-center">
@@ -81,10 +83,11 @@ export default function OnlineCourses({ start, startISO, levels, coursHref, open
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {levels.map((l, i) => {
               const tone = TONES[i % TONES.length];
+              const Card = open ? motion.a : motion.div;
               return (
-                <motion.a
+                <Card
                   key={l.code}
-                  href={`${coursHref}?offre=EN_LIGNE_${l.code}`}
+                  {...(open ? { href: `${coursHref}?offre=EN_LIGNE_${l.code}` } : {})}
                   initial={{ opacity: 0, y: 50, rotateX: 15 }}
                   whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
@@ -109,10 +112,10 @@ export default function OnlineCourses({ start, startISO, levels, coursHref, open
                     </p>
                     <p className="relative mt-1 flex items-center gap-1.5 text-xs text-gray-500"><Laptop size={13} /> Rentrée le {start}</p>
                     <span className="relative mt-5 flex items-center justify-between rounded-xl bg-[#003366] text-white px-4 py-3 text-sm font-extrabold uppercase tracking-wide group-hover:bg-[#D4AF37] group-hover:text-[#003366] transition-colors">
-                      Je m&apos;inscris <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
+                      {open ? <>Je m&apos;inscris <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" /></> : "Inscriptions bientôt ouvertes"}
                     </span>
                   </div>
-                </motion.a>
+                </Card>
               );
             })}
           </div>

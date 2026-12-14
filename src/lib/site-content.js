@@ -172,5 +172,7 @@ export const formatFcfa = (n) => `${new Intl.NumberFormat("fr-FR").format(n).rep
 
 /** Annonce des cours en ligne visible jusqu'au jour de la rentrée inclus. */
 export function isOnlineLaunchUpcoming(now = new Date()) {
-  return now < new Date(`${ONLINE.startISO}T23:59:59+01:00`);
+  const nextDay = new Date(`${ONLINE.startISO}T00:00:00+01:00`);
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  return now < nextDay;
 }
