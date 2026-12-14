@@ -3,12 +3,15 @@ import { NextResponse } from 'next/server';
 import { isAdminPath, isAdminPrincipal, isAdminSessionApi, isInscriptionPreviewPath, isMaintenanceMode } from '@/lib/maintenance';
 import { isSiteHost, isSitePath, isSiteRootPath } from '@/lib/site-host';
 
-const PLATFORM_URL = (process.env.NEXT_PUBLIC_PLATFORM_URL || 'https://platform.spassmitdeutschbenin.com').replace(/\/$/, '');
-const PLATFORM_PREFIXES = ['/inscription', '/consultation', '/connexion', '/login', '/admin', '/lms', '/forgot-password', '/reset-password', '/legal', '/privacy'];
+const PLATFORM_PREFIXES = ['/inscription', '/consultation', '/connexion', '/login', '/admin', '/lms', '/forgot-password', '/reset-password', '/legal', '/privacy', '/maintenance'];
 
-/** Domaine public (www) : sert le site vitrine à la racine, renvoie le reste vers la plateforme. */
+/**
+ * Domaine principal (www) : toute l'application y tourne. Les pages de la
+ * plateforme suivent le traitement normal (null) ; toute autre adresse est
+ * servie par le site vitrine (anciennes adresses WordPress comprises).
+ */
 function handleSiteHost(request) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   if (pathname.startsWith('/api/') || pathname.startsWith('/site-images/') || /\.[a-z0-9]+$/i.test(pathname)) {
     return NextResponse.next();
   }
@@ -18,7 +21,7 @@ function handleSiteHost(request) {
     return NextResponse.redirect(url, 301);
   }
   if (PLATFORM_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
-    return NextResponse.redirect(`${PLATFORM_URL}${pathname}${search}`, 302);
+    return null;
   }
   const url = request.nextUrl.clone();
   url.pathname = pathname === '/' ? '/site' : `/site${pathname.replace(/\/$/, '')}`;
@@ -54,7 +57,8 @@ export async function middleware(request) {
   }
 
   if (isSiteHost(request.headers.get('x-forwarded-host') || request.headers.get('host'))) {
-    return handleSiteHost(request);
+    const siteResponse = handleSiteHost(request);
+    if (siteResponse) return siteResponse;
   }
 
   // Le site vitrine est servi à la racine : /site/... redirige vers /...

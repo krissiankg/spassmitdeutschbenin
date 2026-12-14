@@ -1,6 +1,7 @@
 // Le site vitrine vit sous /site, mais le middleware le sert à la racine :
 // platform.spassmitdeutschbenin.com/contact -> /site/contact. Sur le domaine
-// public (www), toute adresse hors plateforme est servie par le site.
+// principal (www), toute l'application tourne ; les adresses hors plateforme
+// sont servies par le site vitrine.
 
 const DEFAULT_SITE_HOSTS = "www.spassmitdeutschbenin.com,spassmitdeutschbenin.com";
 
