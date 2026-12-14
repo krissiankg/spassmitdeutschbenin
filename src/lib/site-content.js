@@ -3,9 +3,8 @@
 
 export const PLATFORM_URL = (process.env.NEXT_PUBLIC_PLATFORM_URL || "https://platform.spassmitdeutschbenin.com").replace(/\/$/, "");
 
-// Photos du site WordPress, à la même place. Servies depuis /site-images :
-// si le fichier existe dans public/site-images il est utilisé, sinon Next.js
-// le récupère sur l'ancien site (voir next.config.js et scripts/download-site-images.mjs).
+// Photos du site WordPress, à la même place, copiées dans public/site-images
+// (servies depuis /site-images, sans dépendre de l'ancien site).
 const wp = (p) => `/site-images/${p}`;
 const demo = (p) => `/site-images/demo/${p}`;
 
