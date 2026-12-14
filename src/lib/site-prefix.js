@@ -1,16 +1,12 @@
-import { headers } from "next/headers";
-import { isSiteHost } from "@/lib/site-host";
-import { PLATFORM_URL } from "@/lib/site-content";
 
 /** Le site est servi à la racine sur tous les domaines (voir src/middleware.js). */
 export function getSitePrefix() {
   return "";
 }
 
-/** Adresse de la plateforme : absolue sur le domaine public (www), relative ailleurs. */
+/** Adresse de la plateforme : toute l'application tourne sur le même domaine, liens relatifs. */
 export function getPlatformBase() {
-  const h = headers();
-  return isSiteHost(h.get("x-forwarded-host") || h.get("host")) ? PLATFORM_URL : "";
+  return "";
 }
 
 /** Liens d'inscription du site vitrine. */

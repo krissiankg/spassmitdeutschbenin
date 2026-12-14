@@ -1,7 +1,6 @@
 // Contenu du site vitrine (repris de www.spassmitdeutschbenin.com).
 // Modifier ici pour mettre à jour les textes, prix, adresses et contacts.
 
-export const PLATFORM_URL = (process.env.NEXT_PUBLIC_PLATFORM_URL || "https://platform.spassmitdeutschbenin.com").replace(/\/$/, "");
 
 // Photos du site WordPress, à la même place, copiées dans public/site-images
 // (servies depuis /site-images, sans dépendre de l'ancien site).
