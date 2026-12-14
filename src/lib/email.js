@@ -454,7 +454,7 @@ export async function sendAdminNotificationEmail(candidateData, selectedLevels, 
     }
   }
 
-  const levelsHtml = selectedLevels.map(lvl => `<li><strong>${lvl}</strong></li>`).join('');
+  const levelsHtml = selectedLevels.map(lvl => `<li><strong>${escapeHtml(lvl)}</strong></li>`).join('');
   
   const typeLabel = isOsd ? "EXAMEN ÖSD" : "COURS RÉGULIER";
   const color = isOsd ? "#ef4444" : "#3b82f6";
@@ -475,15 +475,15 @@ export async function sendAdminNotificationEmail(candidateData, selectedLevels, 
           <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
             <tr>
               <td style="padding: 8px 0; color: #64748b; width: 140px;">Nom complet :</td>
-              <td style="padding: 8px 0; font-weight: bold;">${firstName} ${lastName}</td>
+              <td style="padding: 8px 0; font-weight: bold;">${escapeHtml(firstName)} ${escapeHtml(lastName)}</td>
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #64748b;">Email :</td>
-              <td style="padding: 8px 0;">${email || 'Non fourni'}</td>
+              <td style="padding: 8px 0;">${escapeHtml(email || 'Non fourni')}</td>
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #64748b;">Téléphone :</td>
-              <td style="padding: 8px 0;">${phone || 'Non fourni'}</td>
+              <td style="padding: 8px 0;">${escapeHtml(phone || 'Non fourni')}</td>
             </tr>
           </table>
 
@@ -491,7 +491,7 @@ export async function sendAdminNotificationEmail(candidateData, selectedLevels, 
           <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
             <tr>
               <td style="padding: 8px 0; color: #64748b; width: 140px;">Session :</td>
-              <td style="padding: 8px 0; font-weight: bold;">${sessionTitle}</td>
+              <td style="padding: 8px 0; font-weight: bold;">${escapeHtml(sessionTitle)}</td>
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #64748b;">Niveaux choisis :</td>

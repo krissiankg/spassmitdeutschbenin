@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, PenLine, Heart, Lightbulb, BadgeCheck, MapPin, CheckCircle2, Quote, Clock } from "lucide-react";
-import { ADVANTAGES, EXAMS, IMG, LEVELS, PROGRAMS, RHYTHM, SERVICES, TESTIMONIALS, formatFcfa } from "@/lib/site-content";
+import { ArrowRight, PenLine, Heart, Lightbulb, BadgeCheck, MapPin, CheckCircle2, Quote, Clock, Laptop, CalendarDays } from "lucide-react";
+import { ADVANTAGES, EXAMS, IMG, LEVELS, ONLINE, PROGRAMS, RHYTHM, SERVICES, TESTIMONIALS, formatFcfa } from "@/lib/site-content";
 import { getInscriptionLinks, getSitePrefix } from "@/lib/site-prefix";
 import { getCourseOffers, getOsdStatus, priceFor } from "@/lib/course-offers";
 import { getPosts } from "@/lib/blog";
@@ -60,6 +60,31 @@ export default async function SiteHome() {
               <p className="text-3xl font-extrabold">A1 → C1</p>
               <p className="text-xs font-semibold text-gray-500">Tous les niveaux</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Cours en ligne */}
+      <section className="bg-gradient-to-br from-[#fffaf0] via-white to-[#f5f8fc] border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-6 py-16 md:py-20 grid gap-10 lg:grid-cols-[1fr_1.4fr] items-center">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#D4AF37] text-[#003366] text-xs font-extrabold uppercase tracking-widest px-4 py-1.5"><Laptop size={14} /> Nouveau · Cours en ligne</span>
+            <h2 className="mt-5 text-3xl md:text-4xl font-extrabold text-[#003366] leading-tight">Apprenez l&apos;allemand en ligne, où que vous soyez</h2>
+            <p className="mt-4 text-gray-600 leading-relaxed">Les mêmes formateurs et la même méthode, depuis chez vous. Niveaux A1 à B2. Choisissez votre niveau, remplissez le formulaire, puis réglez votre inscription à la caisse avec votre récapitulatif PDF.</p>
+            <p className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-[#003366] text-white px-5 py-3 font-bold"><CalendarDays size={20} className="text-[#D4AF37]" /> Rentrée le {ONLINE.start}</p>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {ONLINE.levels.map((o) => {
+              const level = LEVELS.find((l) => l.code === o.code);
+              return (
+                <a href={`${links.cours}?offre=EN_LIGNE_${o.code}`} key={o.code} className="group block rounded-2xl bg-white border-2 border-gray-100 p-5 shadow-sm hover:border-[#D4AF37] hover:shadow-xl hover:-translate-y-1 transition-all">
+                  <p className="text-3xl font-extrabold text-[#003366]">{o.code}</p>
+                  <p className="mt-1 text-xs text-gray-500">{level?.name} · en ligne</p>
+                  <p className="mt-4 text-lg font-extrabold text-[#003366] whitespace-nowrap">{formatFcfa(priceFor(offers, `EN_LIGNE_${o.code}`) ?? o.price)}</p>
+                  <p className="mt-3 text-sm font-bold text-[#c9a42f] group-hover:text-[#003366] transition-colors">S&apos;inscrire →</p>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -128,7 +153,7 @@ export default async function SiteHome() {
       <section className="bg-[#003366] text-white">
         <div className="max-w-7xl mx-auto px-6 py-20 md:py-24">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <SectionTitle light eyebrow="Nos formations" title="Un niveau pour chaque objectif" text={RHYTHM} />
+            <SectionTitle light eyebrow="Cours en présentiel" title="Un niveau pour chaque objectif" text={RHYTHM} />
             <Link href={`${prefix}/nos-formations`} className="inline-flex items-center gap-2 py-2 font-bold text-[#D4AF37] hover:gap-3 transition-all shrink-0">Tous les détails et les packs <ArrowRight size={18} /></Link>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

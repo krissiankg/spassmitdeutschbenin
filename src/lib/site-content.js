@@ -81,6 +81,20 @@ export const LEVELS = [
   { code: "C1", name: "Avancé", units: 288, months: 3, price: 250000, text: "S'exprimer avec précision dans un cadre universitaire ou professionnel." },
 ];
 
+/** Cours d'allemand en ligne (en plus du présentiel). Prix propres à l'en ligne. */
+export const ONLINE = {
+  start: "15 janvier 2027",
+  startShort: "15 janvier",
+  levels: [
+    { code: "A1", price: 115000 },
+    { code: "A2", price: 135000 },
+    { code: "B1", price: 135000 },
+    { code: "B2", price: 150000 },
+  ],
+  notice:
+    "Pour plus de renseignements sur le déroulement des cours en ligne (plateforme utilisée, horaires, groupes, accès aux supports), veuillez vous rapprocher du secrétariat de l'établissement.",
+};
+
 export const RHYTHM = "1 unité = 45 minutes · 4 unités par jour · 5 jours par semaine";
 
 export const PACKS = [

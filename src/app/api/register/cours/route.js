@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getCourseFormStatus, getCourseOffers } from "@/lib/course-offers";
-import { LOCATIONS } from "@/lib/site-content";
+import { LOCATIONS, ONLINE } from "@/lib/site-content";
 
 export const maxDuration = 60;
 
@@ -31,9 +31,6 @@ export async function POST(req) {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
     }
-    if (!CITIES.includes(city)) {
-      return NextResponse.json({ error: "Ville inconnue." }, { status: 400 });
-    }
     if (dateOfBirth && Number.isNaN(dateOfBirth.getTime())) {
       return NextResponse.json({ error: "Date de naissance invalide." }, { status: 400 });
     }
@@ -46,6 +43,13 @@ export async function POST(req) {
     const { offers } = await getCourseOffers();
     const offer = offers.find((o) => o.key === offerKey);
     if (!offer) return NextResponse.json({ error: "Formation inconnue." }, { status: 400 });
+    const online = offer.kind === "online";
+    // Présentiel : un de nos centres. En ligne : ville de résidence libre.
+    if (!online && !CITIES.includes(city)) {
+      return NextResponse.json({ error: "Ville inconnue." }, { status: 400 });
+    }
+    const center = online ? "En ligne" : city;
+    const start = online ? `Rentrée le ${ONLINE.start}` : startPeriod;
 
     // Double clic ou nouvel envoi : même téléphone, même formation, dans les 30 dernières minutes.
     const recent = await prisma.candidate.findFirst({
@@ -58,7 +62,7 @@ export async function POST(req) {
       },
     });
     if (recent) {
-      return NextResponse.json({ success: true, duplicate: true, candidateNumber: recent.candidateNumber, offer: offer.name, price: offer.price });
+      return NextResponse.json({ success: true, duplicate: true, candidateNumber: recent.candidateNumber, offer: offer.name, offerKey: offer.key, level: offer.level, mode: offer.kind === "online" ? "EN_LIGNE" : "PRESENTIEL", price: offer.price });
     }
 
     const bcrypt = await import("bcryptjs");
@@ -88,7 +92,7 @@ export async function POST(req) {
           data: {
             firstName, lastName, gender, phone, email, dateOfBirth,
             level: offer.level,
-            center: city,
+            center,
             candidateNumber: `SMD-${String(lastNumber + 1).padStart(6, "0")}`,
             consultationCode: Math.random().toString(36).substring(2, 8).toUpperCase().padEnd(6, "X"),
             status: "PENDING",
@@ -101,8 +105,10 @@ export async function POST(req) {
               source: "site-inscription-cours",
               offerKey: offer.key,
               formation: offer.name,
-              ville: city,
-              debutSouhaite: startPeriod || null,
+              mode: online ? "EN_LIGNE" : "PRESENTIEL",
+              ville: online ? null : city,
+              villeResidence: online ? city : null,
+              debutSouhaite: start || null,
               message: message || null,
             },
             ...(offer.courseId ? { enrollments: { create: { courseId: offer.courseId, status: "PENDING" } } } : {}),
@@ -119,11 +125,11 @@ export async function POST(req) {
       import("@/lib/notifications")
         .then(({ createAdminNotification }) => createAdminNotification({
           title: "Nouvelle inscription à un cours",
-          message: `${firstName} ${lastName} (${phone}) s'est inscrit(e) : ${offer.name}, ${city}.`,
+          message: `${firstName} ${lastName} (${phone}) s'est inscrit(e) : ${offer.name}, ${online ? `en ligne (${city})` : city}.`,
           type: "SUCCESS",
         }))
         .catch((e) => console.error("Notification inscription cours:", e)),
-      sendAdminNotificationEmail({ firstName, lastName, email, phone, formType: "SIMPLE", sessionId: null }, [`${offer.name} — ${city}`], [])
+      sendAdminNotificationEmail({ firstName, lastName, email, phone, formType: "SIMPLE", sessionId: null }, [`${offer.name} — ${online ? `en ligne, ${city}` : city}`], [])
         .catch((e) => console.error("E-mail admin inscription cours:", e)),
     ];
     if (email) {
@@ -131,7 +137,7 @@ export async function POST(req) {
     }
     await Promise.allSettled(tasks);
 
-    return NextResponse.json({ success: true, candidateNumber: candidate.candidateNumber, offer: offer.name, price: offer.price });
+    return NextResponse.json({ success: true, candidateNumber: candidate.candidateNumber, offer: offer.name, offerKey: offer.key, level: offer.level, mode: online ? "EN_LIGNE" : "PRESENTIEL", price: offer.price });
   } catch (err) {
     console.error("Erreur inscription cours:", err);
     return NextResponse.json({ error: "Erreur lors de l'inscription. Merci de réessayer ou de nous appeler." }, { status: 500 });
