@@ -1,6 +1,6 @@
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
-import { CONTACT, IMG } from "@/lib/site-content";
+import { CONTACT, IMG, ONLINE, isOnlineLaunchUpcoming } from "@/lib/site-content";
 import { getInscriptionLinks, getPlatformBase, getSitePrefix } from "@/lib/site-prefix";
 import { getOsdStatus } from "@/lib/course-offers";
 
@@ -18,9 +18,10 @@ export default async function SiteLayout({ children }) {
   const platformUrl = getPlatformBase();
   const links = getInscriptionLinks();
   const osd = await getOsdStatus();
+  const online = isOnlineLaunchUpcoming() ? { start: ONLINE.start } : null;
   return (
     <div className="min-h-screen flex flex-col bg-white text-gray-800 [color-scheme:light]">
-      <SiteHeader prefix={prefix} platformUrl={platformUrl} links={links} osd={osd} logo={IMG.logo} contact={CONTACT} />
+      <SiteHeader prefix={prefix} platformUrl={platformUrl} links={links} osd={osd} online={online} logo={IMG.logo} contact={CONTACT} />
       <main className="flex-1">{children}</main>
       <SiteFooter prefix={prefix} platformUrl={platformUrl} logo={IMG.logo} badge={IMG.footerBadge} contact={CONTACT} />
     </div>

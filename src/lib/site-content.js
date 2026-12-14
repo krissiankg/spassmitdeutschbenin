@@ -84,6 +84,7 @@ export const LEVELS = [
 /** Cours d'allemand en ligne (en plus du présentiel). Prix propres à l'en ligne. */
 export const ONLINE = {
   start: "15 janvier 2027",
+  startISO: "2027-01-15",
   startShort: "15 janvier",
   levels: [
     { code: "A1", price: 115000 },
@@ -168,3 +169,10 @@ export const WHY_US = [
 ];
 
 export const formatFcfa = (n) => `${new Intl.NumberFormat("fr-FR").format(n).replace(/[\u202f\u00a0]/g, " ")} FCFA`;
+
+/** Annonce des cours en ligne visible jusqu'au jour de la rentrée inclus. */
+export function isOnlineLaunchUpcoming(now = new Date()) {
+  const nextDay = new Date(`${ONLINE.startISO}T00:00:00+01:00`);
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  return now < nextDay;
+}
