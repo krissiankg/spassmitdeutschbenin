@@ -132,7 +132,7 @@ export default function CourseInscriptionForm({ offers, cities, initialOffer, in
             <button type="button" onClick={downloadPdf} className="mt-6 w-full flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide py-4 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] transition">
               <Download size={20} /> Télécharger mon récapitulatif (PDF)
             </button>
-            <p className="mt-3 text-sm text-gray-500">Présentez ce PDF à la caisse de l&apos;établissement pour régler votre inscription.</p>
+            <p className="mt-3 text-sm text-gray-500">{done.mode === "EN_LIGNE" ? "Présentez ce PDF au secrétariat, puis réglez à la caisse de l'établissement avant la rentrée." : "Présentez ce PDF à la caisse de l'établissement pour régler votre inscription."}</p>
             {done.mode === "EN_LIGNE" && (
               <div className="mt-5 rounded-2xl bg-amber-50 border border-amber-200 p-4 text-left text-sm text-amber-900 flex gap-3">
                 <Info size={18} className="shrink-0 mt-0.5" />

@@ -71,7 +71,7 @@ export default async function SiteHome() {
             <span className="inline-flex items-center gap-2 rounded-full bg-[#D4AF37] text-[#003366] text-xs font-extrabold uppercase tracking-widest px-4 py-1.5"><Laptop size={14} /> Nouveau · Cours en ligne</span>
             <h2 className="mt-5 text-3xl md:text-4xl font-extrabold text-[#003366] leading-tight">Apprenez l&apos;allemand en ligne, où que vous soyez</h2>
             <p className="mt-4 text-gray-600 leading-relaxed">Les mêmes formateurs et la même méthode, depuis chez vous. Niveaux A1 à B2. Choisissez votre niveau, remplissez le formulaire, puis réglez votre inscription à la caisse avec votre récapitulatif PDF.</p>
-            <p className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-[#003366] text-white px-5 py-3 font-bold"><CalendarDays size={20} className="text-[#D4AF37]" /> Rentrée le {ONLINE.start} · inscriptions ouvertes</p>
+            <p className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-[#003366] text-white px-5 py-3 font-bold"><CalendarDays size={20} className="text-[#D4AF37]" /> Rentrée le {ONLINE.start}</p>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {ONLINE.levels.map((o) => {
