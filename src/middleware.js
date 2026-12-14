@@ -12,7 +12,11 @@ const PLATFORM_PREFIXES = ['/inscription', '/consultation', '/connexion', '/logi
  */
 function handleSiteHost(request) {
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith('/api/') || pathname.startsWith('/site-images/') || /\.[a-z0-9]+$/i.test(pathname)) {
+  // Les API suivent le traitement normal (dont le contrôle de maintenance).
+  if (pathname.startsWith('/api/')) {
+    return null;
+  }
+  if (pathname.startsWith('/site-images/') || /\.[a-z0-9]+$/i.test(pathname)) {
     return NextResponse.next();
   }
   if (pathname === '/site' || pathname.startsWith('/site/')) {
