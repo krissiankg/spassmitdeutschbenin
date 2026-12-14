@@ -45,7 +45,7 @@ export default function OnlineCourses({ start, startISO, levels, coursHref, open
         <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] items-center">
           <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6 }}>
             <span className="inline-flex items-center gap-2 rounded-full bg-[#D4AF37] text-[#003366] text-xs font-extrabold uppercase tracking-widest px-4 py-1.5 shadow-lg shadow-[#D4AF37]/30">
-              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#003366] opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#003366]" /></span>
+              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-[#003366] opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#003366]" /></span>
               {open ? "Nouveau · Inscriptions ouvertes" : "Nouveau · Cours en ligne"}
             </span>
             <h2 className="mt-6 text-4xl md:text-5xl font-extrabold leading-[1.05] tracking-tight">
