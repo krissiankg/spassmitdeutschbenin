@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mail, Phone, Menu, X, PenLine, GraduationCap, LogIn, Search, Laptop, ArrowRight } from "lucide-react";
@@ -9,6 +9,9 @@ const tel = (p) => `tel:${p.replace(/\s/g, "")}`;
 
 export default function SiteHeader({ prefix, platformUrl, links: inscription, osd, online, logo, contact }) {
   const [open, setOpen] = useState(false);
+  const menuButton = useRef(null);
+  const dialog = useRef(null);
+  const wasOpen = useRef(false);
   const pathname = usePathname();
   const links = [
     { href: prefix || "/", label: "Accueil" },
@@ -23,17 +26,49 @@ export default function SiteHeader({ prefix, platformUrl, links: inscription, os
   const home = prefix || "/";
   const isActive = (l) => (l.href === home ? pathname === home || pathname === `${home}/` : pathname.startsWith(l.href));
 
-  // Menu mobile plein écran : on bloque le défilement de la page derrière.
+  // Menu mobile plein écran : on bloque le défilement de la page derrière,
+  // on garde le focus dans le menu et on le ferme si l'écran passe en grand format.
   useEffect(() => {
     if (!open) return undefined;
+    const desktop = window.matchMedia("(min-width: 1280px)");
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const focusables = () =>
+      Array.from(dialog.current?.querySelectorAll('a[href], button:not([disabled])') || []);
+    focusables()[0]?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") return setOpen(false);
+      if (e.key !== "Tab") return undefined;
+      const items = focusables();
+      if (!items.length) return undefined;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return undefined;
+    };
+    const onDesktop = () => desktop.matches && setOpen(false);
     window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onDesktop);
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onDesktop);
     };
+  }, [open]);
+
+  // Au retour du menu, le focus revient sur le bouton qui l'a ouvert.
+  useEffect(() => {
+    if (open) wasOpen.current = true;
+    else if (wasOpen.current) {
+      wasOpen.current = false;
+      menuButton.current?.focus();
+    }
   }, [open]);
 
   useEffect(() => setOpen(false), [pathname]);
@@ -94,7 +129,7 @@ export default function SiteHeader({ prefix, platformUrl, links: inscription, os
             <a href={inscription.inscription} className="hidden sm:inline-flex whitespace-nowrap items-center gap-1.5 bg-[#D4AF37] text-[#003366] font-extrabold text-sm px-4 py-2.5 rounded-lg shadow-md shadow-[#D4AF37]/30 hover:bg-[#c9a42f] transition">
               <PenLine size={15} /> S&apos;inscrire
             </a>
-            <button onClick={() => setOpen(true)} className="xl:hidden p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Ouvrir le menu" aria-expanded={open}>
+            <button ref={menuButton} onClick={() => setOpen(true)} className="xl:hidden p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Ouvrir le menu" aria-expanded={open}>
               <Menu size={26} />
             </button>
           </div>
@@ -104,7 +139,7 @@ export default function SiteHeader({ prefix, platformUrl, links: inscription, os
 
       {/* Menu mobile plein écran */}
       {open && (
-        <div className="xl:hidden fixed inset-0 z-[100] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="Menu">
+        <div ref={dialog} className="xl:hidden fixed inset-0 z-[100] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="flex items-center justify-between gap-3 px-4 sm:px-6 h-16 border-b border-gray-100 shrink-0">
             {brand}
             <button onClick={() => setOpen(false)} className="p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Fermer le menu">

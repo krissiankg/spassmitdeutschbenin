@@ -2,10 +2,14 @@
 import React, { useState, useEffect } from "react";
 import { Cookie, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
 export const CookieConsent = () => {
   const [isVisible, setIsVisible] = useState(false);
+  // Les formulaires d'inscription ont une barre fixe en bas (total, bouton Valider) :
+  // la carte reste en haut sur ces pages pour ne pas la cacher.
+  const onForm = (usePathname() || "").includes("/inscription");
 
   useEffect(() => {
     const consent = localStorage.getItem("cookie-consent");
@@ -27,7 +31,7 @@ export const CookieConsent = () => {
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
-          className="fixed bottom-4 left-4 right-4 z-[90] md:bottom-6 md:right-6 md:left-auto md:max-w-sm"
+          className={`fixed left-4 right-4 z-[90] md:right-6 md:left-auto md:max-w-sm ${onForm ? "top-4 md:top-6" : "bottom-4 md:bottom-6"}`}
         >
           <div className="bg-white dark:bg-[#1A1A1A] rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] dark:shadow-blue-900/10 border border-gray-100 dark:border-gray-800 p-5 md:p-6 relative overflow-hidden pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:pb-6">
             {/* Background pattern - Hidden on mobile for clarity */}

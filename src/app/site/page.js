@@ -28,7 +28,7 @@ export default async function SiteHome() {
         <div className="absolute right-0 bottom-0 h-80 w-80 rounded-full bg-[#D4AF37]/20 blur-3xl" />
         <div className="relative max-w-7xl mx-auto px-6 pt-12 pb-16 md:pt-20 md:pb-32 grid gap-14 lg:grid-cols-[1.1fr_1fr] items-center">
           <div>
-            <AnnouncementsCompact online={showOnline ? { start: ONLINE.start } : null} osd={osd} coursHref={links.cours} osdHref={links.osd} />
+            <AnnouncementsCompact online={showOnline ? { start: ONLINE.start } : null} osd={osd} coursHref={links.cours} osdHref={links.osd} coursOpen={courseStatus.open} />
             <Eyebrow light>Centre de formation en langue allemande</Eyebrow>
             <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05]">
               Bienvenue chez <span className="text-[#D4AF37]">Spass Mit Deutsch</span> Bénin&nbsp;!
@@ -63,7 +63,7 @@ export default async function SiteHome() {
       </section>
 
       {/* Annonces : cours en ligne et inscriptions ÖSD */}
-      <Announcements online={showOnline ? { start: ONLINE.start } : null} osd={osd} coursHref={links.cours} osdHref={links.osd} />
+      <Announcements online={showOnline ? { start: ONLINE.start } : null} osd={osd} coursHref={links.cours} osdHref={links.osd} coursOpen={courseStatus.open} />
 
       {/* Cours en ligne */}
       {showOnline && (
