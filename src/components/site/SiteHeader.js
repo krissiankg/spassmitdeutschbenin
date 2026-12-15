@@ -67,7 +67,8 @@ export default function SiteHeader({ prefix, platformUrl, links: inscription, os
     if (open) wasOpen.current = true;
     else if (wasOpen.current) {
       wasOpen.current = false;
-      menuButton.current?.focus();
+      // Bouton caché en grand écran : on ne lui rend le focus que s'il est visible.
+      if (menuButton.current?.offsetParent) menuButton.current.focus();
     }
   }, [open]);
 
