@@ -36,7 +36,7 @@ export default function OnlineCourses({ start, startISO, levels, coursHref, open
   ];
 
   return (
-    <section id="cours-en-ligne" className="relative overflow-hidden bg-[#001a33] text-white scroll-mt-32">
+    <section id="cours-en-ligne" className="relative overflow-hidden bg-[#001a33] text-white scroll-mt-6">
       <div aria-hidden className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:24px_24px]" />
       <motion.div aria-hidden {...loop({ scale: [1, 1.15, 1], opacity: [0.35, 0.55, 0.35] }, 8)} className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#00509e] blur-3xl" />
       <motion.div aria-hidden {...loop({ scale: [1.1, 1, 1.1], opacity: [0.25, 0.4, 0.25] }, 9)} className="absolute -bottom-32 right-0 h-[28rem] w-[28rem] rounded-full bg-[#D4AF37] blur-3xl" />

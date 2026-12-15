@@ -55,7 +55,7 @@ export default async function FormationsPage() {
         </div>
       </section>
 
-      <section id="tarifs" className="bg-[#f5f8fc] scroll-mt-28">
+      <section id="tarifs" className="bg-[#f5f8fc] scroll-mt-6">
         <div className="max-w-7xl mx-auto px-6 py-20 md:py-24">
           <SectionTitle center eyebrow="Cours d'allemand" title="Nos niveaux et tarifs" text={RHYTHM} />
           <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -96,7 +96,7 @@ export default async function FormationsPage() {
       </section>
 
       {exams.length > 0 && (
-        <section id="examens" className="max-w-7xl mx-auto px-6 py-20 md:py-24 scroll-mt-28">
+        <section id="examens" className="max-w-7xl mx-auto px-6 py-20 md:py-24 scroll-mt-6">
           <SectionTitle center eyebrow="Centre d'examen ÖSD" title="Examens ÖSD et cours préparatoires" text="Ces tarifs sont ceux appliqués lors de l'inscription en ligne." />
           <div className="mt-12 overflow-x-auto rounded-2xl border border-gray-100 shadow-sm max-w-4xl mx-auto">
             <table className="w-full text-left min-w-[560px]">
