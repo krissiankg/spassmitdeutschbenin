@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, PenLine, Heart, Lightbulb, BadgeCheck, MapPin, CheckCircle2, Quote, Clock, Laptop } from "lucide-react";
+import { ArrowRight, PenLine, Heart, Lightbulb, BadgeCheck, MapPin, CheckCircle2, Quote, Clock } from "lucide-react";
 import { ADVANTAGES, EXAMS, IMG, LEVELS, ONLINE, isOnlineLaunchUpcoming, PROGRAMS, RHYTHM, SERVICES, TESTIMONIALS, formatFcfa } from "@/lib/site-content";
 import { getInscriptionLinks, getSitePrefix } from "@/lib/site-prefix";
 import { getCourseFormStatus, getCourseOffers, getOsdStatus, priceFor } from "@/lib/course-offers";
@@ -8,6 +8,7 @@ import { CtaBand, Eyebrow, SectionTitle } from "@/components/site/ui";
 import PostCard from "@/components/site/PostCard";
 import ProgramTiles from "@/components/site/ProgramTiles";
 import OnlineCourses from "@/components/site/OnlineCourses";
+import Announcements, { AnnouncementsCompact } from "@/components/site/Announcements";
 
 const ICONS = { Heart, Lightbulb, BadgeCheck, MapPin };
 
@@ -25,8 +26,9 @@ export default async function SiteHome() {
         <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:22px_22px]" />
         <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#00509e]/50 blur-3xl" />
         <div className="absolute right-0 bottom-0 h-80 w-80 rounded-full bg-[#D4AF37]/20 blur-3xl" />
-        <div className="relative max-w-7xl mx-auto px-6 pt-16 pb-20 md:pt-24 md:pb-28 grid gap-14 lg:grid-cols-[1.1fr_1fr] items-center">
+        <div className="relative max-w-7xl mx-auto px-6 pt-12 pb-16 md:pt-20 md:pb-32 grid gap-14 lg:grid-cols-[1.1fr_1fr] items-center">
           <div>
+            <AnnouncementsCompact online={showOnline ? { start: ONLINE.start } : null} osd={osd} coursHref={links.cours} osdHref={links.osd} coursOpen={courseStatus.open} />
             <Eyebrow light>Centre de formation en langue allemande</Eyebrow>
             <h1 className="mt-5 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05]">
               Bienvenue chez <span className="text-[#D4AF37]">Spass Mit Deutsch</span> Bénin&nbsp;!
@@ -42,17 +44,6 @@ export default async function SiteHome() {
                 Nos formations <ArrowRight size={18} />
               </Link>
             </div>
-            {showOnline && (
-              <a href="#cours-en-ligne" className="mt-5 mr-3 inline-flex items-center gap-2 rounded-full bg-[#D4AF37] text-[#003366] px-4 py-2 text-sm font-extrabold shadow-lg shadow-black/20 hover:bg-[#e0bd45] transition">
-                <Laptop size={16} /> Nouveau : cours en ligne · rentrée le {ONLINE.start} <ArrowRight size={16} />
-              </a>
-            )}
-            {osd.open && (
-              <a href={links.osd} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#D4AF37]/50 px-4 py-2 text-sm font-semibold hover:bg-white/15 transition">
-                <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D4AF37] opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#D4AF37]" /></span>
-                Inscriptions ÖSD ouvertes{osd.sessions?.[0]?.title ? ` : ${osd.sessions[0].title}` : ""} <ArrowRight size={16} />
-              </a>
-            )}
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/70">
               <span className="font-semibold text-white/90">Préparation aux examens :</span>
               {EXAMS.map((e) => (<span key={e} className="flex items-center gap-1.5"><CheckCircle2 size={16} className="text-[#D4AF37]" />{e}</span>))}
@@ -70,6 +61,9 @@ export default async function SiteHome() {
           </div>
         </div>
       </section>
+
+      {/* Annonces : cours en ligne et inscriptions ÖSD */}
+      <Announcements online={showOnline ? { start: ONLINE.start } : null} osd={osd} coursHref={links.cours} osdHref={links.osd} coursOpen={courseStatus.open} />
 
       {/* Cours en ligne */}
       {showOnline && (

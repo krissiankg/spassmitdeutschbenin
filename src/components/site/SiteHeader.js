@@ -1,12 +1,17 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Mail, Phone, Menu, X, PenLine, GraduationCap, ArrowRight, LogIn, Search, Laptop, CalendarDays } from "lucide-react";
+import { Mail, Phone, Menu, X, PenLine, GraduationCap, LogIn, Search, Laptop, ArrowRight } from "lucide-react";
 import Facebook from "@/components/site/FacebookIcon";
+
+const tel = (p) => `tel:${p.replace(/\s/g, "")}`;
 
 export default function SiteHeader({ prefix, platformUrl, links: inscription, osd, online, logo, contact }) {
   const [open, setOpen] = useState(false);
+  const menuButton = useRef(null);
+  const dialog = useRef(null);
+  const wasOpen = useRef(false);
   const pathname = usePathname();
   const links = [
     { href: prefix || "/", label: "Accueil" },
@@ -19,98 +24,188 @@ export default function SiteHeader({ prefix, platformUrl, links: inscription, os
   const login = `${platformUrl}/connexion`;
   const results = `${platformUrl}/consultation`;
   const home = prefix || "/";
-  const isActive = (l) => !l.external && (l.href === home ? pathname === home || pathname === `${home}/` : pathname.startsWith(l.href));
+  const isActive = (l) => (l.href === home ? pathname === home || pathname === `${home}/` : pathname.startsWith(l.href));
+
+  // Menu mobile plein écran : on bloque le défilement de la page derrière,
+  // on garde le focus dans le menu et on le ferme si l'écran passe en grand format.
+  useEffect(() => {
+    if (!open) return undefined;
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusables = () =>
+      Array.from(dialog.current?.querySelectorAll('a[href], button:not([disabled])') || []);
+    focusables()[0]?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") return setOpen(false);
+      if (e.key !== "Tab") return undefined;
+      const items = focusables();
+      if (!items.length) return undefined;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return undefined;
+    };
+    const onDesktop = () => desktop.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onDesktop);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onDesktop);
+    };
+  }, [open]);
+
+  // Au retour du menu, le focus revient sur le bouton qui l'a ouvert.
+  useEffect(() => {
+    if (open) wasOpen.current = true;
+    else if (wasOpen.current) {
+      wasOpen.current = false;
+      // Bouton caché en grand écran : on ne lui rend le focus que s'il est visible.
+      if (menuButton.current?.offsetParent) menuButton.current.focus();
+    }
+  }, [open]);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  const brand = (
+    <Link href={home} className="flex items-center gap-2.5 shrink-0 min-w-0" onClick={() => setOpen(false)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logo} alt="" className="h-10 w-10 sm:h-11 sm:w-11 object-contain shrink-0" />
+      <span className="leading-none min-w-0">
+        <span className="block font-extrabold text-[#003366] text-[15px] sm:text-[17px] tracking-tight whitespace-nowrap">
+          Spass Mit Deutsch
+        </span>
+        <span className="mt-1 flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+          <span aria-hidden className="flex h-2 w-3 overflow-hidden rounded-[2px]">
+            <span className="flex-1 bg-black" /><span className="flex-1 bg-[#DD0000]" /><span className="flex-1 bg-[#FFCE00]" />
+          </span>
+          Bénin
+        </span>
+      </span>
+    </Link>
+  );
 
   return (
-    <header className="sticky top-0 z-50">
-      {online && (
-        <a href={`${inscription.cours}?mode=en-ligne`} className="group relative block overflow-hidden bg-gradient-to-r from-[#002244] via-[#003366] to-[#002244] text-white text-sm hover:brightness-110 transition">
-          <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent animate-[site-shine_3.5s_ease-in-out_infinite]" />
-          <div className="relative max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D4AF37] text-[#003366] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">
-              <Laptop size={13} /> Nouveau
-            </span>
-            <span className="font-bold">Cours d&apos;allemand <span className="text-[#D4AF37]">100 % en ligne</span></span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-white/90"><CalendarDays size={15} className="text-[#D4AF37]" /> Rentrée le {online.start}</span>
-            <span className="hidden sm:inline-flex items-center gap-1 font-bold text-[#D4AF37] underline underline-offset-2 group-hover:gap-2 transition-all">Je m&apos;inscris <ArrowRight size={15} /></span>
-          </div>
-        </a>
-      )}
-      {osd?.open && (
-        <a href={inscription.osd} className="block bg-[#D4AF37] text-[#003366] text-sm font-bold hover:bg-[#e0bd45] transition">
-          <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-center gap-2 text-center">
-            <GraduationCap size={17} className="shrink-0" />
-            <span>Inscriptions ÖSD ouvertes{osd.sessions?.[0]?.title ? ` : ${osd.sessions[0].title}` : ""}</span>
-            <span className="hidden sm:inline-flex items-center gap-1 underline underline-offset-2">S&apos;inscrire à l&apos;examen <ArrowRight size={15} /></span>
-          </div>
-        </a>
-      )}
-      <div className="hidden md:block bg-[#003366] text-white/90 text-sm">
-        <div className="max-w-7xl mx-auto px-6 h-10 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <a href={`mailto:${contact.email}`} className="flex items-center gap-2 hover:text-[#D4AF37]"><Mail size={15} /> {contact.email}</a>
-            <a href={`tel:${contact.phones[0].replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-[#D4AF37]"><Phone size={15} /> {contact.phones[0]} / {contact.phones[1].replace("+229 ", "")}</a>
-          </div>
+    <header className="relative z-30">
+      {/* Bande contact, discrète */}
+      <div className="hidden md:block bg-[#003366] text-white/85 text-xs">
+        <div className="max-w-7xl mx-auto px-6 h-8 flex items-center justify-between">
           <div className="flex items-center gap-5">
-            <span className="text-white/70">Apprenez l&apos;allemand avec des professionnels</span>
-            <a href={contact.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:text-[#D4AF37]"><Facebook size={16} /></a>
+            <a href={`mailto:${contact.email}`} className="flex items-center gap-1.5 hover:text-[#D4AF37]"><Mail size={13} /> {contact.email}</a>
+            <a href={tel(contact.phones[0])} className="flex items-center gap-1.5 hover:text-[#D4AF37]"><Phone size={13} /> {contact.phones[0]} / {contact.phones[1].replace("+229 ", "")}</a>
           </div>
+          <a href={contact.facebook} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-[#D4AF37]">
+            <Facebook size={13} /> Suivez-nous
+          </a>
         </div>
       </div>
-      <div className="h-1 flex"><span className="flex-1 bg-black" /><span className="flex-1 bg-[#DD0000]" /><span className="flex-1 bg-[#FFCE00]" /></div>
-      <nav className="bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-          <Link href={home} className="flex items-center gap-3 shrink-0" onClick={() => setOpen(false)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logo} alt="Spass Mit Deutsch Bénin" className="h-12 w-auto" />
-          </Link>
-          <ul className="hidden xl:flex items-center gap-0.5">
+
+      <nav className="bg-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          {brand}
+          <ul className="hidden xl:flex items-center">
             {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className={`whitespace-nowrap px-3 py-2 rounded-lg font-semibold transition-colors ${isActive(l) ? "text-[#003366] bg-[#003366]/5" : "text-gray-600 hover:text-[#003366]"}`}>
+                <Link href={l.href} className={`relative whitespace-nowrap px-2.5 py-2 text-[15px] font-semibold transition-colors ${isActive(l) ? "text-[#003366]" : "text-gray-500 hover:text-[#003366]"}`}>
                   {l.label}
+                  {isActive(l) && <span className="absolute left-2.5 right-2.5 -bottom-0.5 h-0.5 rounded-full bg-[#D4AF37]" />}
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="flex items-center gap-2">
-            <a href={login} className="hidden lg:inline-flex whitespace-nowrap items-center gap-1.5 text-[#003366] font-bold text-sm px-3 py-2.5 rounded-xl border-2 border-[#003366]/15 hover:border-[#003366] transition">
-              <LogIn size={16} /> <span className="hidden 2xl:inline">Se connecter</span><span className="2xl:hidden">Connexion</span>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <a href={login} title="Se connecter" className="hidden lg:inline-flex items-center gap-1.5 text-[#003366] font-bold text-sm px-2.5 py-2 rounded-lg hover:bg-[#003366]/5 transition">
+              <LogIn size={17} /> <span className="hidden 2xl:inline">Se connecter</span><span className="sr-only 2xl:hidden">Se connecter</span>
             </a>
-            <a href={results} className="hidden lg:inline-flex whitespace-nowrap items-center gap-1.5 bg-[#003366] text-white font-bold text-sm px-4 py-3 rounded-xl hover:bg-[#002244] transition">
-              <Search size={16} /> <span className="hidden 2xl:inline">Consulter mes résultats</span><span className="2xl:hidden">Mes résultats</span>
+            <a href={results} className="hidden lg:inline-flex whitespace-nowrap items-center gap-1.5 border-2 border-[#003366]/15 text-[#003366] font-bold text-sm px-3 py-2 rounded-lg hover:border-[#003366] transition">
+              <Search size={15} /> Mes résultats
             </a>
-            <a href={inscription.inscription} className="hidden sm:inline-flex whitespace-nowrap items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide text-sm px-4 py-3 rounded-xl shadow-lg shadow-[#D4AF37]/30 hover:bg-[#c9a42f] hover:-translate-y-0.5 transition-all">
-              <PenLine size={16} /> S&apos;inscrire
+            <a href={inscription.inscription} className="hidden sm:inline-flex whitespace-nowrap items-center gap-1.5 bg-[#D4AF37] text-[#003366] font-extrabold text-sm px-4 py-2.5 rounded-lg shadow-md shadow-[#D4AF37]/30 hover:bg-[#c9a42f] transition">
+              <PenLine size={15} /> S&apos;inscrire
             </a>
-            <button onClick={() => setOpen(!open)} className="xl:hidden p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Menu" aria-expanded={open}>
-              {open ? <X size={26} /> : <Menu size={26} />}
+            <button ref={menuButton} onClick={() => setOpen(true)} className="xl:hidden p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Ouvrir le menu" aria-expanded={open}>
+              <Menu size={26} />
             </button>
           </div>
         </div>
-        {open && (
-          <div className="xl:hidden border-t border-gray-100 bg-white px-4 pb-6 pt-2">
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className={`block py-3 border-b border-gray-50 font-semibold ${isActive(l) ? "text-[#003366]" : "text-gray-600"}`}>
-                {l.label}
-              </Link>
-            ))}
-            <a href={inscription.inscription} className="mt-4 flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase py-3 rounded-xl">
-              <PenLine size={16} /> S&apos;inscrire à un cours
-            </a>
-            {osd?.open && (
-              <a href={inscription.osd} className="mt-3 flex items-center justify-center gap-2 border-2 border-[#003366] text-[#003366] font-bold py-3 rounded-xl">
-                <GraduationCap size={16} /> S&apos;inscrire à l&apos;examen ÖSD
-              </a>
+        <div aria-hidden className="h-[3px] flex"><span className="flex-1 bg-black" /><span className="flex-1 bg-[#DD0000]" /><span className="flex-1 bg-[#FFCE00]" /></div>
+      </nav>
+
+      {/* Menu mobile plein écran */}
+      {open && (
+        <div ref={dialog} className="xl:hidden fixed inset-0 z-[100] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-6 h-16 border-b border-gray-100 shrink-0">
+            {brand}
+            <button onClick={() => setOpen(false)} className="p-2 rounded-lg text-[#003366] hover:bg-gray-100" aria-label="Fermer le menu">
+              <X size={26} />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+            <ul>
+              {links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} onClick={() => setOpen(false)} className={`flex items-center justify-between py-3.5 border-b border-gray-100 text-lg font-bold ${isActive(l) ? "text-[#003366]" : "text-gray-600"}`}>
+                    {l.label}
+                    <ArrowRight size={18} className={isActive(l) ? "text-[#D4AF37]" : "text-gray-300"} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            {(online || osd?.open) && (
+              <div className="mt-5 grid gap-2.5">
+                {online && (
+                  <a href={`${inscription.cours}?mode=en-ligne`} className="flex items-center gap-3 rounded-2xl bg-[#003366] text-white p-4">
+                    <span className="h-10 w-10 shrink-0 rounded-xl bg-[#D4AF37] text-[#003366] flex items-center justify-center"><Laptop size={20} /></span>
+                    <span className="min-w-0">
+                      <span className="block font-extrabold">Cours 100 % en ligne</span>
+                      <span className="block text-sm text-white/75">Rentrée le {online.start}</span>
+                    </span>
+                  </a>
+                )}
+                {osd?.open && (
+                  <a href={inscription.osd} className="flex items-center gap-3 rounded-2xl bg-[#D4AF37]/15 text-[#003366] p-4 border border-[#D4AF37]/40">
+                    <span className="h-10 w-10 shrink-0 rounded-xl bg-[#D4AF37] text-[#003366] flex items-center justify-center"><GraduationCap size={20} /></span>
+                    <span className="min-w-0">
+                      <span className="block font-extrabold">Inscriptions ÖSD ouvertes</span>
+                      {osd.sessions?.[0]?.title && <span className="block text-sm text-[#003366]/70 truncate">{osd.sessions[0].title}</span>}
+                    </span>
+                  </a>
+                )}
+              </div>
             )}
+
+            <a href={inscription.inscription} className="mt-5 flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase py-3.5 rounded-xl">
+              <PenLine size={17} /> S&apos;inscrire
+            </a>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <a href={results} className="flex items-center justify-center gap-2 bg-[#003366] text-white font-bold py-3 rounded-xl text-sm"><Search size={16} /> Mes résultats</a>
               <a href={login} className="flex items-center justify-center gap-2 border-2 border-[#003366] text-[#003366] font-bold py-3 rounded-xl text-sm"><LogIn size={16} /> Se connecter</a>
             </div>
-            <a href={`tel:${contact.phones[0].replace(/\s/g, "")}`} className="mt-3 flex items-center justify-center gap-2 text-[#003366] font-semibold py-2"><Phone size={16} /> {contact.phones[0]}</a>
+
+            <div className="mt-6 rounded-2xl bg-[#f5f8fc] p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-500">Nous contacter</p>
+              <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
+                {contact.phones.slice(0, 2).map((p) => (
+                  <a key={p} href={tel(p)} className="flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200 py-2.5 px-2 text-sm font-bold text-[#003366] whitespace-nowrap">
+                    <Phone size={15} className="shrink-0 text-[#D4AF37]" /> {p.replace("+229 ", "")}
+                  </a>
+                ))}
+              </div>
+              <a href={`mailto:${contact.email}`} className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-white border border-gray-200 py-2.5 px-3 text-sm font-semibold text-[#003366] break-all">
+                <Mail size={15} className="shrink-0 text-[#D4AF37]" /> {contact.email}
+              </a>
+            </div>
           </div>
-        )}
-      </nav>
+        </div>
+      )}
     </header>
   );
 }
