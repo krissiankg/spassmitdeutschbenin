@@ -41,14 +41,23 @@ async function staffSessionAllowed(request, pathname) {
   return isAdminPrincipal(token);
 }
 
+// Le statut de maintenance est gardé en mémoire 60 s : sans ce cache, chaque
+// visite d'une page de la plateforme déclenchait un second appel serveur et une
+// requête en base (grosse consommation CPU sur Vercel).
+const STATUS_TTL_MS = 60 * 1000;
+let statusCache = { value: false, expires: 0 };
+
 async function siteClosedByAdmin(request) {
+  const now = Date.now();
+  if (now < statusCache.expires) return statusCache.value;
   try {
     const statusUrl = new URL("/api/site-status", request.url);
     const res = await fetch(statusUrl, { cache: "no-store" });
-    if (!res.ok) return false;
-    const data = await res.json();
-    return data?.maintenance === true;
+    const value = res.ok ? (await res.json())?.maintenance === true : false;
+    statusCache = { value, expires: now + STATUS_TTL_MS };
+    return value;
   } catch {
+    statusCache = { value: false, expires: now + STATUS_TTL_MS };
     return false;
   }
 }
