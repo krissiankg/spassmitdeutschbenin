@@ -41,16 +41,38 @@ async function staffSessionAllowed(request, pathname) {
   return isAdminPrincipal(token);
 }
 
-async function siteClosedByAdmin(request) {
+// Le statut de maintenance est gardé en mémoire 60 s : sans ce cache, chaque
+// visite d'une page de la plateforme déclenchait un second appel serveur et une
+// requête en base (grosse consommation CPU sur Vercel).
+const STATUS_TTL_MS = 60 * 1000;
+let statusCache = { value: false, expires: 0 };
+let statusRefresh = null;
+
+async function readSiteStatus(request) {
+  const now = Date.now();
   try {
     const statusUrl = new URL("/api/site-status", request.url);
-    const res = await fetch(statusUrl, { cache: "no-store" });
-    if (!res.ok) return false;
-    const data = await res.json();
-    return data?.maintenance === true;
+    const res = await fetch(statusUrl, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw new Error(`site-status ${res.status}`);
+    const value = (await res.json())?.maintenance === true;
+    statusCache = { value, expires: now + STATUS_TTL_MS };
+    return value;
   } catch {
-    return false;
+    // Échec : on garde la dernière valeur connue, avec un court délai avant de réessayer.
+    statusCache = { value: statusCache.value, expires: now + 10 * 1000 };
+    return statusCache.value;
   }
+}
+
+async function siteClosedByAdmin(request) {
+  if (Date.now() < statusCache.expires) return statusCache.value;
+  // Une seule lecture à la fois, même si plusieurs visites arrivent ensemble.
+  if (!statusRefresh) {
+    statusRefresh = readSiteStatus(request).finally(() => {
+      statusRefresh = null;
+    });
+  }
+  return statusRefresh;
 }
 
 export async function middleware(request) {

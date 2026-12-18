@@ -12,6 +12,9 @@ import Announcements, { AnnouncementsCompact } from "@/components/site/Announcem
 
 const ICONS = { Heart, Lightbulb, BadgeCheck, MapPin };
 
+// Les annonces (session ÖSD, inscriptions) sont relues en base toutes les 5 min.
+export const revalidate = 300;
+
 export default async function SiteHome() {
   const prefix = getSitePrefix();
   const links = getInscriptionLinks();

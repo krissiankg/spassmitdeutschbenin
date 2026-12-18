@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
+  // Hébergement cPanel (Node.js) : paquet autonome sans node_modules complet.
+  ...(process.env.STANDALONE === '1' ? { output: 'standalone' } : {}),
   async redirects() {
     return [
       { source: "/register", destination: "/inscription", permanent: false },
