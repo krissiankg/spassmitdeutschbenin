@@ -22,6 +22,6 @@ export async function GET() {
     return NextResponse.json({ maintenance });
   } catch (error) {
     console.error("Lecture maintenance:", error);
-    return NextResponse.json({ maintenance: false });
+    return NextResponse.json({ maintenance: false }, { status: 503 });
   }
 }

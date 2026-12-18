@@ -46,20 +46,33 @@ async function staffSessionAllowed(request, pathname) {
 // requête en base (grosse consommation CPU sur Vercel).
 const STATUS_TTL_MS = 60 * 1000;
 let statusCache = { value: false, expires: 0 };
+let statusRefresh = null;
 
-async function siteClosedByAdmin(request) {
+async function readSiteStatus(request) {
   const now = Date.now();
-  if (now < statusCache.expires) return statusCache.value;
   try {
     const statusUrl = new URL("/api/site-status", request.url);
     const res = await fetch(statusUrl, { cache: "no-store" });
-    const value = res.ok ? (await res.json())?.maintenance === true : false;
+    if (!res.ok) throw new Error(`site-status ${res.status}`);
+    const value = (await res.json())?.maintenance === true;
     statusCache = { value, expires: now + STATUS_TTL_MS };
     return value;
   } catch {
-    statusCache = { value: false, expires: now + STATUS_TTL_MS };
-    return false;
+    // Échec : on garde la dernière valeur connue, avec un court délai avant de réessayer.
+    statusCache = { value: statusCache.value, expires: now + 10 * 1000 };
+    return statusCache.value;
   }
+}
+
+async function siteClosedByAdmin(request) {
+  if (Date.now() < statusCache.expires) return statusCache.value;
+  // Une seule lecture à la fois, même si plusieurs visites arrivent ensemble.
+  if (!statusRefresh) {
+    statusRefresh = readSiteStatus(request).finally(() => {
+      statusRefresh = null;
+    });
+  }
+  return statusRefresh;
 }
 
 export async function middleware(request) {

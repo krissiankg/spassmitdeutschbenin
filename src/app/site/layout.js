@@ -4,6 +4,9 @@ import { CONTACT, IMG, ONLINE, isOnlineLaunchUpcoming } from "@/lib/site-content
 import { getInscriptionLinks, getPlatformBase, getSitePrefix } from "@/lib/site-prefix";
 import { getOsdStatus } from "@/lib/course-offers";
 
+// Les annonces (session ÖSD, inscriptions) sont relues en base toutes les 5 min.
+export const revalidate = 300;
+
 export const metadata = {
   title: {
     default: "Spass Mit Deutsch Bénin | Centre de formation en langue allemande",
