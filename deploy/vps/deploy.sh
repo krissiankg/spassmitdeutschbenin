@@ -24,6 +24,7 @@ flock -w 600 9
 BASE=/www/wwwroot/spassmitdeutschbenin.com
 REPO=$BASE/repo
 BRANCH=${DEPLOY_BRANCH:-main}
+[ -s "$BASE/shared/.env" ] || { echo "missing $BASE/shared/.env"; exit 1; }
 export PATH=/opt/node22/bin:$PATH
 
 cd "$REPO"
@@ -62,15 +63,15 @@ rollback() {
   echo "!! Health check failed on $1, rolling back to ${PREV:-nothing}"
   if [ -n "$PREV" ] && [ -d "$PREV" ]; then
     ln -sfn "$PREV" "$BASE/current.tmp" && mv -Tf "$BASE/current.tmp" "$BASE/current"
-    pm2 startOrRestart "$ECO" --update-env >/dev/null
+    pm2 startOrRestart "$ECO" --update-env >/dev/null || true
   fi
   rm -rf "$REL"
   exit 1
 }
 # One process at a time: nginx keeps sending visitors to the other one meanwhile.
-pm2 startOrRestart "$ECO" --only smd-a --update-env >/dev/null
+pm2 startOrRestart "$ECO" --only smd-a --update-env >/dev/null || rollback smd-a
 healthy 3070 || rollback smd-a
-pm2 startOrRestart "$ECO" --only smd-b --update-env >/dev/null
+pm2 startOrRestart "$ECO" --only smd-b --update-env >/dev/null || rollback smd-b
 healthy 3072 || rollback smd-b
 pm2 save >/dev/null
 
