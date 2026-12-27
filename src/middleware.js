@@ -51,7 +51,7 @@ let statusRefresh = null;
 async function readSiteStatus(request) {
   const now = Date.now();
   try {
-    const statusUrl = new URL("/api/site-status", request.url);
+    const statusUrl = new URL("/api/site-status", process.env.INTERNAL_ORIGIN || request.url);
     const res = await fetch(statusUrl, { cache: "no-store", signal: AbortSignal.timeout(3000) });
     if (!res.ok) throw new Error(`site-status ${res.status}`);
     const value = (await res.json())?.maintenance === true;
