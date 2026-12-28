@@ -75,6 +75,13 @@ export async function GET(req) {
           return { code, label: p?.label || code, price: p?.price || 0 };
         });
 
+        const listed = [...resolvedModules, ...resolvedPrep].reduce((sum, l) => sum + l.price, 0)
+          + (c.enrollments || []).reduce((sum, en) => sum + (en.course?.price || 0), 0);
+        const gap = (c.totalAmount ?? listed) - listed;
+        if (gap && resolvedModules.length + resolvedPrep.length > 0) {
+          resolvedModules.push({ code: "AJUSTEMENT", label: "Ajustement (tarif interne, remise ou frais)", price: gap });
+        }
+
         return {
           id: c.id,
           firstName: c.firstName,

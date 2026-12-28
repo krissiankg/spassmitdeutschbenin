@@ -146,6 +146,7 @@ function drawIdentity(doc, summary, y) {
         ["Niveau(x)", (summary.dossiers || []).map((d) => d.level).filter(Boolean).join(", ")],
         ["N° de dossier", (summary.dossiers || []).map((d) => d.candidateNumber).filter(Boolean).join(", ")],
         ["Type", kind],
+        ...(summary.learnerLabel ? [["Statut", summary.learnerLabel]] : []),
       ],
     },
   ];
@@ -252,7 +253,7 @@ function drawLines(doc, summary, y, startPage) {
       setText(doc, { size: 8, color: MUTED });
       doc.text(item.type, colX[1] + 3, y + 5.2);
       setText(doc, { size: 9, color: INK });
-      doc.text(formatFcfa(price), colX[2] + cols[2].w - 3, y + 5.2, { align: "right" });
+      doc.text((item.type === "Cours prépa." && !price ? "Gratuit" : formatFcfa(price)), colX[2] + cols[2].w - 3, y + 5.2, { align: "right" });
       y += height;
       doc.setDrawColor(...LINE);
       doc.setLineWidth(0.2);

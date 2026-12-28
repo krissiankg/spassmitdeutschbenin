@@ -73,9 +73,9 @@ export const CONTACT = {
 
 export const LEVELS = [
   { code: "A1", name: "Débutant", units: 160, months: 2, price: 115000, text: "Les bases : se présenter, parler de son quotidien, comprendre des phrases simples." },
-  { code: "A2", name: "Élémentaire", units: 240, months: 3, price: 135000, text: "Échanger sur des sujets familiers, écrire de courts messages, gagner en aisance." },
+  { code: "A2", name: "Élémentaire", units: 240, months: 2, price: 125000, text: "Échanger sur des sujets familiers, écrire de courts messages, gagner en aisance." },
   { code: "B1", name: "Intermédiaire", units: 240, months: 2, price: 135000, text: "Le niveau demandé pour la plupart des projets en Allemagne : Ausbildung, travail, regroupement." },
-  { code: "B2", name: "Intermédiaire avancé", units: 288, months: 3, price: 200000, text: "Argumenter, comprendre des textes complexes et préparer des études supérieures." },
+  { code: "B2", name: "Intermédiaire avancé", units: 288, months: 3, price: 150000, text: "Argumenter, comprendre des textes complexes et préparer des études supérieures." },
   { code: "C1", name: "Avancé", units: 288, months: 3, price: 250000, text: "S'exprimer avec précision dans un cadre universitaire ou professionnel." },
 ];
 
@@ -100,16 +100,16 @@ export const PACKS = [
   {
     key: "PACK_A1_B1",
     name: "Pack A1 → B1",
-    price: 295000,
-    highlight: "Payable en 2 tranches",
+    price: 250000,
+    highlight: "6 mois de formation",
     items: ["Cours A1, A2 et B1", "Documentation incluse", "Payable en 2 tranches sur 2 mois"],
   },
   {
     key: "PACK_A1_B2",
     name: "Pack A1 → B2",
-    price: 585000,
-    highlight: "Tout compris",
-    items: ["Cours A1, A2, B1 et B2", "Supports de cours inclus", "Frais d'examen B1 inclus", "Hébergement pour les apprenants qui suivent la formation dans le Nord"],
+    price: 295000,
+    highlight: "9 mois de formation",
+    items: ["Cours A1, A2, B1 et B2", "Supports de cours inclus", "Frais d'examen non compris"],
   },
 ];
 
@@ -119,7 +119,7 @@ export const PROGRAMS = [
   { title: "Nos programmes", text: "Des parcours complets pour apprendre l'allemand à votre rythme." },
   { title: "Cours intensifs A1 à C1", text: "Des cours intensifs pour tous les niveaux, du débutant à l'avancé." },
   { title: "Tests internationaux", text: "Préparation aux certifications ÖSD, TELC, Goethe et ECL." },
-  { title: "Études en Allemagne", text: "Des conseils pour préparer vos études et votre installation en Allemagne." },
+  { title: "Études et carrière", text: "Des conseils pour préparer vos études, votre formation ou votre carrière en Allemagne, en Suisse ou en Autriche." },
   { title: "Supports modernes", text: "Des supports pédagogiques modernes et multimédias." },
 ];
 

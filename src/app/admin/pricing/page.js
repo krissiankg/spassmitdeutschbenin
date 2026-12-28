@@ -269,6 +269,7 @@ export default function PricingPage() {
                     <select required value={pricingForm.category} onChange={e => setPricingForm({ ...pricingForm, category: e.target.value })} className="w-full px-5 py-4 bg-gray-50 dark:bg-[#121212] border border-gray-100 dark:border-gray-800 rounded-2xl focus:ring-4 focus:ring-amber-500/10 outline-none font-black text-xs uppercase tracking-tighter">
                       <option value="MODULE">Examens (Modules)</option>
                       <option value="LEVEL">Niveaux d&apos;Examen (Complet)</option>
+                      <option value="LEVEL_INTERNE">Examen complet, apprenants du centre</option>
                       <option value="PREP_COURSE">Cours / Formations</option>
                       {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                     </select>

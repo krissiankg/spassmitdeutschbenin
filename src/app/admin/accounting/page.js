@@ -441,6 +441,20 @@ const CashierTab = ({ onPaymentRecorded }) => {
                           </div>
                         );
                       })}
+                      {(() => {
+                        // Tarif interne, remise, pénalité ou ancien tarif : écart entre le détail et le montant du dossier.
+                        const codes = [...(selectedCandidate.chosenModules || []), ...(selectedCandidate.prepCourses || [])];
+                        const listed = codes.reduce((sum, code) => sum + (pricings.find(pr => pr.code === code)?.price || 0), 0)
+                          + (selectedCandidate.enrollments || []).reduce((sum, en) => sum + (en.course?.price || 0), 0);
+                        const gap = (selectedCandidate.totalAmount || 0) - listed;
+                        if (!gap || !codes.length || !pricings.length) return null;
+                        return (
+                          <div className="flex justify-between items-center text-[10px]">
+                            <span className="font-bold text-emerald-800/60 uppercase">Ajustement (tarif interne, remise, ancien tarif)</span>
+                            <span className="font-black text-emerald-900 dark:text-emerald-400">{gap.toLocaleString()} F</span>
+                          </div>
+                        );
+                      })()}
                     </div>
                   )}
 

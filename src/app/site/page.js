@@ -37,7 +37,7 @@ export default async function SiteHome() {
               Bienvenue chez <span className="text-[#D4AF37]">Spass Mit Deutsch</span> Bénin&nbsp;!
             </h1>
             <p className="mt-6 text-lg md:text-xl text-white/80 max-w-xl leading-relaxed">
-              Le centre de référence pour apprendre l&apos;allemand au Bénin : des cours du niveau A1 au C1, la préparation aux examens internationaux et un accompagnement pour vos projets en Allemagne.
+              Le centre de référence pour apprendre l&apos;allemand au Bénin : des cours du niveau A1 au C1, la préparation aux examens internationaux et un accompagnement pour vos projets en Allemagne, en Suisse et en Autriche.
             </p>
             <div className="mt-9 flex flex-col sm:flex-row gap-4">
               <a href={links.inscription} className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold uppercase tracking-wide px-8 py-4 rounded-xl shadow-xl shadow-black/20 ring-4 ring-[#D4AF37]/30 hover:bg-[#e0bd45] hover:-translate-y-0.5 transition">
