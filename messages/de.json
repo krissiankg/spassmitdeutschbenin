@@ -537,7 +537,7 @@
         },
         "footer": {
           "title": "Noch Fragen?",
-          "desc": "Wenn Sie auf ein technisches Problem stoßen, das hier nicht aufgeführt ist, wenden Sie sich per WhatsApp an den technischen Support von GuelichWeb (+229 66 36 87 05).",
+          "desc": "Wenn Sie auf ein technisches Problem stoßen, das hier nicht aufgeführt ist, wenden Sie sich per WhatsApp an den technischen Support von GuelichWeb.",
           "button": "Technischen Support kontaktieren"
         }
       }
@@ -601,7 +601,7 @@
     "helpTitle": "Hilfe zur Anmeldung",
     "helpItem1": "Ihre Teilnehmernummer finden Sie auf Ihrer Einladung.",
     "helpItem2": "Der Abrufungscode wurde Ihnen bei der Veröffentlichung per E-Mail zugesandt.",
-    "helpItem3": "Bei technischen Problemen kontaktieren Sie den WhatsApp-Support (+229 66 36 87 05).",
+    "helpItem3": "Bei technischen Problemen schreiben Sie uns auf WhatsApp (+229 91 93 76 74).",
     "resultsFound": "Ergebnisse gefunden!",
     "newSearch": "Neue Suche",
     "candidateHeader": {
