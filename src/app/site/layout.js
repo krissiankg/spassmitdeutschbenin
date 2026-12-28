@@ -13,6 +13,9 @@ export const metadata = {
     "Apprenez l'allemand au Bénin, du niveau A1 au C1. Préparation aux examens ÖSD, TELC, Goethe et ECL à Cotonou, Calavi, Parakou, Bohicon, Porto-Novo et Natitingou.",
 };
 
+// L'en-tête annonce les sessions ÖSD ouvertes : sans ce délai, les pages fixes garderaient une session fermée.
+export const revalidate = 300;
+
 export default async function SiteLayout({ children }) {
   const prefix = getSitePrefix();
   const platformUrl = getPlatformBase();
