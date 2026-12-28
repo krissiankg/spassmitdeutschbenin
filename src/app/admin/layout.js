@@ -316,7 +316,7 @@ export default function AdminLayout({ children }) {
 
         {!isCollapsedMode && (
           <div className="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500 font-bold text-center border-t border-gray-50 dark:border-gray-800 pt-4">
-            SMD v1 produit par <a href="https://offre.guelichweb.online/" target="_blank" rel="noopener noreferrer" className="text-[#D4AF37] hover:underline">Guelichweb</a>
+            Conçu par <a href="https://offre.guelichweb.online/" target="_blank" rel="noopener noreferrer" className="text-[#D4AF37] hover:underline">GuelichWeb</a>
           </div>
         )}
       </div>
