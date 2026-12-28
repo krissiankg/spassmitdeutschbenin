@@ -8,6 +8,7 @@ export const metadata = {
 
 import { Providers } from "./providers";
 import { CookieConsent } from "@/components/CookieConsent";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export default function RootLayout({ children }) {
   return (
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
           <Toaster position="top-right" />
           <CookieConsent />
           {children}
+          <WhatsAppButton />
         </Providers>
       </body>
     </html>

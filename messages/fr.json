@@ -549,7 +549,7 @@
         },
         "footer": {
           "title": "Encore des questions ?",
-          "desc": "Si vous rencontrez un problème technique non répertorié ici, contactez l'assistance technique de GuelichWeb via WhatsApp (+229 66 36 87 05).",
+          "desc": "Si vous rencontrez un problème technique non répertorié ici, contactez l'assistance technique de GuelichWeb.",
           "button": "Contacter le support technique"
         }
       }
@@ -613,7 +613,7 @@
     "helpTitle": "Aide à la connexion",
     "helpItem1": "Votre numéro de candidat figure sur votre convocation.",
     "helpItem2": "Le code de consultation vous a été envoyé par email lors de la publication.",
-    "helpItem3": "En cas de problème technique, contactez le support WhatsApp (+229 66 36 87 05).",
+    "helpItem3": "En cas de problème technique, écrivez-nous sur WhatsApp (+229 91 93 76 74).",
     "resultsFound": "Résultats trouvés !",
     "newSearch": "Nouvelle recherche",
     "candidateHeader": {

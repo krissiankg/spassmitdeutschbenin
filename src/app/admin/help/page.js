@@ -809,14 +809,6 @@ export default function HelpPage() {
         <p className="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto">
           {t("admin.help.sections.footer.desc")}
         </p>
-        <a 
-          href="https://wa.me/22966368705" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="inline-flex w-full sm:w-auto items-center justify-center px-10 py-4 bg-[#003366] text-white rounded-2xl font-black uppercase tracking-widest hover:scale-105 transition-transform"
-        >
-          {t("admin.help.sections.footer.button")}
-        </a>
       </div>
     </div>
   );
