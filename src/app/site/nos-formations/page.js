@@ -3,6 +3,7 @@ import { IMG, LEVELS, PACKS, RHYTHM, WHY_US, formatFcfa } from "@/lib/site-conte
 import { getInscriptionLinks, getSitePrefix } from "@/lib/site-prefix";
 import { getCourseOffers, getOsdStatus, priceFor } from "@/lib/course-offers";
 import { CtaBand, PageHero, SectionTitle } from "@/components/site/ui";
+import { getStandardModulesForLevel } from "@/lib/inscription-pricing";
 import prisma from "@/lib/prisma";
 
 export const metadata = { title: "Nos formations" };
@@ -14,21 +15,25 @@ const EXAM_LEVELS = ["A1", "A2", "B1", "B2"];
 async function getExamPricing() {
   try {
     const rows = await prisma.pricing.findMany({
-      where: { isActive: true, category: { in: ["LEVEL", "PREP_COURSE"] } },
-      select: { code: true, category: true, level: true, price: true },
+      where: { isActive: true, category: { in: ["LEVEL", "LEVEL_INTERNE", "MODULE", "PREP_COURSE"] } },
+      select: { code: true, category: true, level: true, label: true, price: true },
     });
     return EXAM_LEVELS.map((level) => ({
       level,
       exam: rows.find((r) => r.level === level && r.category === "LEVEL")?.price ?? null,
+      examInt: rows.find((r) => r.level === level && r.category === "LEVEL_INTERNE")?.price ?? null,
+      modules: getStandardModulesForLevel(rows, level),
       prepInt: rows.find((r) => r.level === level && r.code.endsWith("_INT"))?.price ?? null,
       prepExt: rows.find((r) => r.level === level && r.code.endsWith("_EXT"))?.price ?? null,
-    })).filter((r) => r.exam || r.prepInt || r.prepExt);
+    })).filter((r) => r.exam || r.examInt);
   } catch {
     return [];
   }
 }
 
 const price = (n) => (n ? formatFcfa(n) : "—");
+const prepPrice = (n) => (n === 0 ? "Gratuit" : price(n));
+const prepLabel = (e) => (e.prepInt === e.prepExt ? prepPrice(e.prepInt) : `${prepPrice(e.prepInt)} (apprenants du centre) · ${prepPrice(e.prepExt)} (externes)`);
 
 export default async function FormationsPage() {
   const prefix = getSitePrefix();
@@ -97,24 +102,29 @@ export default async function FormationsPage() {
 
       {exams.length > 0 && (
         <section id="examens" className="max-w-7xl mx-auto px-6 py-20 md:py-24 scroll-mt-6">
-          <SectionTitle center eyebrow="Centre d'examen ÖSD" title="Examens ÖSD et cours préparatoires" text="Ces tarifs sont ceux appliqués lors de l'inscription en ligne." />
+          <SectionTitle center eyebrow="Centre d'examen ÖSD" title="Examens ÖSD et cours préparatoires" text="Prix de l'examen complet, avec le détail par épreuve pour les candidats externes." />
           <div className="mt-12 overflow-x-auto rounded-2xl border border-gray-100 shadow-sm max-w-4xl mx-auto">
             <table className="w-full text-left min-w-[560px]">
               <thead className="bg-[#003366] text-white text-sm">
                 <tr>
                   <th className="px-6 py-4">Niveau</th>
-                  <th className="px-6 py-4">Examen complet</th>
-                  <th className="px-6 py-4">Cours prépa (apprenants du centre)</th>
-                  <th className="px-6 py-4">Cours prépa (externes)</th>
+                  <th className="px-6 py-4">Apprenants du centre</th>
+                  <th className="px-6 py-4">Candidats externes</th>
+                  <th className="px-6 py-4">Cours préparatoire</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 bg-white">
                 {exams.map((e) => (
                   <tr key={e.level} className="hover:bg-[#f5f8fc]">
-                    <td className="px-6 py-4 font-extrabold text-[#003366] flex items-center gap-2"><GraduationCap size={18} className="text-[#D4AF37]" /> {e.level}</td>
-                    <td className="px-6 py-4 font-semibold">{price(e.exam)}</td>
-                    <td className="px-6 py-4">{price(e.prepInt)}</td>
-                    <td className="px-6 py-4">{price(e.prepExt)}</td>
+                    <td className="px-6 py-4 font-extrabold text-[#003366]"><span className="inline-flex items-center gap-2"><GraduationCap size={18} className="text-[#D4AF37]" /> {e.level}</span></td>
+                    <td className="px-6 py-4 font-semibold whitespace-nowrap">{price(e.examInt ?? e.exam)}</td>
+                    <td className="px-6 py-4">
+                      <span className="font-semibold whitespace-nowrap">{price(e.exam)}</span>
+                      {e.modules.length > 0 && (
+                        <span className="block mt-1 text-xs text-gray-600">{e.modules.map((m) => `${m.label} : ${formatFcfa(m.price).replace(" FCFA", "")}`).join(" · ")}</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 font-semibold text-green-700">{prepLabel(e)}</td>
                   </tr>
                 ))}
               </tbody>

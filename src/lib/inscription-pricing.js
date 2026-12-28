@@ -37,6 +37,30 @@ export function resolvePricingLines(pricings, codes) {
     .filter(Boolean);
 }
 
+/** Statut du candidat : apprenant inscrit aux cours du centre, ou candidat externe. */
+export const LEARNER_TYPES = { INTERNE: 'Apprenant du centre (interne)', EXTERNE: 'Candidat externe' };
+
+/** Tarif « examen complet » réservé aux apprenants du centre (Admin > Tarifs, catégorie LEVEL_INTERNE). */
+export function getInternalExamPrice(pricings, level) {
+  return pricings.find((p) => p.category === 'LEVEL_INTERNE' && p.level === level && p.isActive !== false)?.price ?? null;
+}
+
+/** Réduction interne d'un niveau : seulement si toutes les épreuves du niveau sont choisies. */
+export function getInternalDiscount(pricings, level, selectedModules, learnerType) {
+  if (learnerType !== 'INTERNE' || !isExamenCompletSelected(pricings, level, selectedModules || [])) return 0;
+  const internal = getInternalExamPrice(pricings, level);
+  if (internal == null) return 0;
+  const full = getStandardModulesForLevel(pricings, level).reduce((sum, p) => sum + p.price, 0);
+  return Math.max(0, full - internal);
+}
+
+export function internalDiscountLine(pricings, level, selectedModules, learnerType) {
+  const discount = getInternalDiscount(pricings, level, selectedModules, learnerType);
+  return discount
+    ? [{ code: `REMISE_INTERNE_${level}`, label: `Tarif apprenant du centre, examen complet ${level}`, price: -discount, type: 'Réduction', level }]
+    : [];
+}
+
 export function computeBasketTotal(pricings, selectedModules, selectedPrepCourses) {
   let total = 0;
   (selectedModules || []).forEach((code) => {

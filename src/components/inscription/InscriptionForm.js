@@ -13,12 +13,17 @@ import { motion } from "framer-motion";
 import {
   getStandardModulesForLevel,
   getSpecialModulesForLevel,
+  getInternalDiscount,
+  getInternalExamPrice,
+  LEARNER_TYPES,
   isExamenCompletSelected,
   isSessionLevelAllowed,
   sessionOffersAllLevels,
 } from "@/lib/inscription-pricing";
 
 const SUMMARY_STORAGE_KEY = "inscriptionSummary";
+
+const isInternalPrep = (p) => /interne/i.test(p.label) || /_INT$/.test(p.code);
 
 /**
  * Formulaire public d'inscription — formType SIMPLE | OSD
@@ -30,6 +35,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
   const [sessions, setSessions] = useState([]);
   const [pricings, setPricings] = useState([]);
   const [totalPrice, setTotalPrice] = useState(0);
+  const [learnerType, setLearnerType] = useState("");
   const [formSettings, setFormSettings] = useState(null);
   const [customFields, setCustomFields] = useState([]);
   const [customData, setCustomData] = useState({});
@@ -69,8 +75,9 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
       const p = pricings.find((x) => x.code === c);
       if (p) t += p.price;
     });
+    ["A1", "A2", "B1", "B2"].forEach((lvl) => { t -= getInternalDiscount(pricings, lvl, selectedModules, learnerType); });
     setTotalPrice(t);
-  }, [selectedModules, selectedPrepCourses, pricings]);
+  }, [selectedModules, selectedPrepCourses, pricings, learnerType]);
 
   const hc = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
@@ -144,6 +151,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     if (!formData.firstName || !formData.lastName || !formData.sessionId) {
       return toast.error("Champs obligatoires manquants");
     }
+    if (!learnerType) return toast.error("Indiquez si vous êtes apprenant du centre ou candidat externe");
     const dossierLevels = Array.from(new Set(
       [...selectedModules, ...selectedPrepCourses]
         .map((code) => pricings.find((x) => x.code === code)?.level)
@@ -170,6 +178,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
       data.append("selectedPrepCourses", JSON.stringify(selectedPrepCourses));
       data.append("customData", JSON.stringify({ ...customData, ...base64CustomFiles }));
       data.append("formType", formType);
+      data.append("learnerType", learnerType);
 
       if (formDataSize(data) > MAX_REQUEST_BYTES) {
         return toast.error("Votre dossier est trop lourd. Envoyez des photos plutôt que des PDF volumineux.");
@@ -225,8 +234,14 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
     .sort((a, b) => levelOrder.indexOf(a.level) - levelOrder.indexOf(b.level));
   const offeredLevels = levelPricings.map((p) => p.level);
   const prepPricings = pricings
-    .filter((p) => p.category === "PREP_COURSE" && offeredLevels.includes(p.level))
+    .filter((p) => p.category === "PREP_COURSE" && offeredLevels.includes(p.level) && isInternalPrep(p) === (learnerType === "INTERNE"))
     .sort((a, b) => levelOrder.indexOf(a.level) - levelOrder.indexOf(b.level));
+  const chooseLearnerType = (type) => {
+    if (type === learnerType) return;
+    setLearnerType(type);
+    // Les cours préparatoires sont enregistrés à part pour les internes et les externes.
+    setSelectedPrepCourses([]);
+  };
   const accent = isOsd ? "#D4AF37" : "#003366";
   const input = `w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 outline-none ${isOsd ? "focus:ring-[#D4AF37]" : "focus:ring-[#003366]"}`;
   const pageBg = isOsd ? "bg-amber-50/20" : "bg-gray-50";
@@ -410,6 +425,29 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
               </select>
             </div>
 
+            <fieldset className="rounded-2xl border-2 border-[#003366]/30 bg-white p-5">
+              <legend className="px-2 text-sm font-bold text-[#003366]">Vous êtes *</legend>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  ["INTERNE", "Vous suivez les cours du centre. Le tarif réduit est vérifié au secrétariat."],
+                  ["EXTERNE", "Vous ne suivez pas les cours du centre."],
+                ].map(([type, hint]) => (
+                  <label key={type} className={`flex items-start gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${learnerType === type ? "border-[#D4AF37] bg-amber-50/50" : "border-gray-100 bg-gray-50 hover:border-gray-200"}`}>
+                    <input type="radio" name="learnerType" required value={type} checked={learnerType === type} onChange={() => chooseLearnerType(type)} className="w-5 h-5 mt-0.5 accent-[#D4AF37]" />
+                    <span>
+                      <span className="block font-bold text-gray-800">{LEARNER_TYPES[type]}</span>
+                      <span className="block text-xs text-gray-600 mt-0.5">{hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {!learnerType && (
+              <p className="text-sm text-gray-600">Choisissez votre statut pour voir les examens et leurs tarifs.</p>
+            )}
+
+            {learnerType && (<>
             <div className="rounded-2xl border-2 border-[#003366]/30 bg-blue-50/40 p-5">
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="text-[10px] font-black uppercase tracking-widest bg-[#003366] text-white px-2 py-1 rounded">Forfait</span>
@@ -443,7 +481,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                       />
                       <span className="text-gray-800">
                         <span className="block font-bold">{lvl.label}</span>
-                        <span className={`block text-xs font-bold mt-0.5 ${isOsd ? "text-amber-700" : "text-[#003366]"}`}>{lvl.price.toLocaleString("fr-FR")} FCFA</span>
+                        <span className={`block text-xs font-bold mt-0.5 ${isOsd ? "text-amber-700" : "text-[#003366]"}`}>{((learnerType === "INTERNE" && getInternalExamPrice(pricings, lvl.level)) || lvl.price).toLocaleString("fr-FR")} FCFA</span>
                         {included && <span className="block text-xs text-gray-500 mt-1">Inclut : {included}</span>}
                       </span>
                     </label>
@@ -510,8 +548,6 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                 </div>
                 <p className="text-xs text-gray-600 mb-4">
                   Indépendant de l&apos;examen : un cours préparatoire peut être envoyé seul. Un seul choix par niveau.
-                  Externe : étudiants qui ne suivent pas les cours réguliers du centre de formation.
-                  Interne : étudiants inscrits aux cours réguliers du centre de formation.
                 </p>
                 <div className="space-y-4">
                   {offeredLevels.map((lvlCode) => {
@@ -546,7 +582,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                                     {isInterne ? "Interne" : "Externe"}
                                   </span>
                                   <span className="block">{p.label}</span>
-                                  <span className="text-xs text-amber-600 font-bold block mt-1">{p.price.toLocaleString("fr-FR")} FCFA</span>
+                                  <span className="text-xs text-amber-600 font-bold block mt-1">{p.price ? `${p.price.toLocaleString("fr-FR")} FCFA` : "Gratuit"}</span>
                                 </span>
                               </label>
                             );
@@ -558,6 +594,7 @@ export default function InscriptionForm({ formType = "SIMPLE" }) {
                 </div>
               </div>
             )}
+            </>)}
           </div>
 
           <div className="pt-8">

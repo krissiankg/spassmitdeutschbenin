@@ -286,7 +286,8 @@ export async function sendInscriptionSummaryEmail(summary, pdfBuffer) {
                 Email : ${escapeHtml(summary.email)}<br>
                 Téléphone : ${escapeHtml(summary.phone || "—")}<br>
                 Session : ${sessionLabel}<br>
-                Type : ${escapeHtml(kind)}
+                Type : ${escapeHtml(kind)}${summary.learnerLabel ? `<br>
+                Statut : ${escapeHtml(summary.learnerLabel)}` : ""}
               </p>
               ${dossiersHtml}
               ${amountHtml}

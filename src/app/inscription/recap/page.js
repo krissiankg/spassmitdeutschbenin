@@ -87,7 +87,7 @@ export default function InscriptionRecapPage() {
               {summary.email} · {summary.phone || "—"}
             </p>
             <p className="text-xs text-[#D4AF37] mt-2 font-semibold uppercase tracking-wide">
-              {summary.formType === "OSD" ? "Examen ÖSD" : "Cours / préinscription"} · Session : {summary.sessionTitle || "—"}
+              {summary.formType === "OSD" ? "Examen ÖSD" : "Cours / préinscription"} · Session : {summary.sessionTitle || "—"}{summary.learnerLabel ? ` · ${summary.learnerLabel}` : ""}
             </p>
           </div>
 
@@ -124,7 +124,7 @@ export default function InscriptionRecapPage() {
                       {d.prepCourses.map((p) => (
                         <li key={p.code} className="flex justify-between text-sm text-gray-700">
                           <span>{p.label}</span>
-                          <span className="font-semibold">{formatFcfa(p.price)}</span>
+                          <span className="font-semibold">{p.price ? formatFcfa(p.price) : "Gratuit"}</span>
                         </li>
                       ))}
                     </ul>

@@ -33,6 +33,7 @@ export async function POST(req) {
     const selectedPrepCoursesStr = formData.get('selectedPrepCourses');
     const customDataStr = formData.get('customData');
     const formType = formData.get('formType') || 'SIMPLE'; // SIMPLE ou OSD
+    const learnerType = formData.get('learnerType'); // INTERNE ou EXTERNE
 
     let selectedLevels = [];
     let selectedModules = [];
@@ -48,6 +49,11 @@ export async function POST(req) {
     if (!firstName || !lastName || !sessionId) {
       return NextResponse.json({ error: "Champs obligatoires manquants" }, { status: 400 });
     }
+
+    if (learnerType !== "INTERNE" && learnerType !== "EXTERNE") {
+      return NextResponse.json({ error: "Indiquez si vous êtes apprenant du centre ou candidat externe. Si la question n'apparaît pas, rechargez la page." }, { status: 400 });
+    }
+    customData = { ...(customData || {}), learnerType };
 
     if (formType !== "SIMPLE" && formType !== "OSD") {
       return NextResponse.json({ error: "Type de formulaire invalide" }, { status: 400 });
@@ -160,7 +166,7 @@ export async function POST(req) {
     }
 
     const { sendRegistrationEmail, sendInscriptionSummaryEmail, sendAdminNotificationEmail } = await import("@/lib/email");
-    const { resolvePricingLines, isExamenCompletSelected, computeBasketTotal } = await import("@/lib/inscription-pricing");
+    const { resolvePricingLines, isExamenCompletSelected, computeBasketTotal, getInternalDiscount, internalDiscountLine, LEARNER_TYPES } = await import("@/lib/inscription-pricing");
     const { generateInscriptionSummaryBuffer } = await import("@/lib/pdf-inscription");
     const bcrypt = await import("bcryptjs");
 
@@ -173,7 +179,10 @@ export async function POST(req) {
       candidateNumber: c.candidateNumber,
       level: c.level,
       isComplet: isExamenCompletSelected(pricings, c.level, c.chosenModules || []),
-      modules: resolvePricingLines(pricings, c.chosenModules || []),
+      modules: [
+        ...resolvePricingLines(pricings, c.chosenModules || []),
+        ...internalDiscountLine(pricings, c.level, c.chosenModules || [], learnerType),
+      ],
       prepCourses: resolvePricingLines(pricings, c.prepCourses || []),
       totalAmount: c.totalAmount || 0,
     });
@@ -183,6 +192,7 @@ export async function POST(req) {
       email,
       phone,
       formType,
+      learnerLabel: LEARNER_TYPES[learnerType],
       sessionId,
       sessionTitle: sessionExists.title || "—",
       dossiers,
@@ -214,6 +224,7 @@ export async function POST(req) {
       const matches = selectedLevels.map((lvl) => {
         const { modules, courses } = levelCodes(lvl);
         return recent.find((c) => c.level === lvl
+          && c.customData?.learnerType === learnerType
           && sameSet(c.chosenModules || [], modules)
           && sameSet(c.prepCourses || [], courses));
       });
@@ -257,7 +268,8 @@ export async function POST(req) {
 
     for (const lvl of selectedLevels) {
       const { modules: lvlModules, courses: lvlCourses } = levelCodes(lvl);
-      const partialTotal = computeBasketTotal(pricings, lvlModules, lvlCourses);
+      const partialTotal = computeBasketTotal(pricings, lvlModules, lvlCourses)
+        - getInternalDiscount(pricings, lvl, lvlModules, learnerType);
 
       // Deux inscriptions simultanées peuvent viser le même numéro : en cas de conflit
       // sur un champ unique, on relit le dernier numéro et on réessaie.
