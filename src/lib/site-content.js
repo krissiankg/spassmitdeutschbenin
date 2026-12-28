@@ -65,6 +65,8 @@ export const TESTIMONIALS = [
 ];
 
 export const CONTACT = {
+  // Numéro d'appel du secrétariat (WhatsApp non confirmé : ne pas en faire un lien wa.me).
+  secretariat: "+229 01 20 22 37 83",
   phones: ["+229 96 64 19 61", "+229 96 81 94 92", "+229 95 28 93 61", "+229 67 63 13 24"],
   email: "necsima@yahoo.fr",
   facebook: "https://www.facebook.com/mitdeutsch95",

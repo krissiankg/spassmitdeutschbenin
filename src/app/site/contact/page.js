@@ -20,6 +20,7 @@ export default function ContactPage() {
           <div className="h-12 w-12 rounded-xl bg-[#003366] text-[#D4AF37] flex items-center justify-center"><Phone size={22} /></div>
           <h2 className="mt-4 text-lg font-bold text-[#003366]">Téléphone</h2>
           <ul className="mt-2 space-y-1">
+            <li><a href={`tel:${CONTACT.secretariat.replace(/\s/g, "")}`} className="inline-block py-1.5 text-gray-700 hover:text-[#003366] font-semibold"><span className="block text-xs text-gray-500">Secrétariat</span>{CONTACT.secretariat}</a></li>
             {CONTACT.phones.map((p) => (<li key={p}><a href={`tel:${p.replace(/\s/g, "")}`} className="inline-block py-1.5 text-gray-700 hover:text-[#003366] font-semibold">{p}</a></li>))}
           </ul>
         </div>
