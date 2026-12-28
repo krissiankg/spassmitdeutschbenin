@@ -40,7 +40,7 @@ export default function SiteFooter({ prefix, platformUrl, logo, badge, contact }
           <h3 className="text-white font-bold text-lg mb-5">Contactez-nous</h3>
           <ul className="space-y-1.5 text-sm">
             <li className="flex gap-3"><MapPin size={18} className="text-[#D4AF37] shrink-0 mt-0.5" /> Cotonou : 1er étage, au-dessus de la Pharmacie Okpe Olouwa, direction Canal Olympiades</li>
-            <li className="flex gap-3"><Phone size={18} className="text-[#D4AF37] shrink-0 mt-0.5" /> <span>{contact.phones.map((p) => (<a key={p} href={`tel:${p.replace(/\s/g, "")}`} className="block py-1 hover:text-[#D4AF37]">{p}</a>))}</span></li>
+            <li className="flex gap-3"><Phone size={18} className="text-[#D4AF37] shrink-0 mt-0.5" /> <span><a href={`tel:${contact.secretariat.replace(/\s/g, "")}`} className="block py-1 hover:text-[#D4AF37]">{contact.secretariat} (secrétariat)</a>{contact.phones.map((p) => (<a key={p} href={`tel:${p.replace(/\s/g, "")}`} className="block py-1 hover:text-[#D4AF37]">{p}</a>))}</span></li>
             <li className="flex gap-3"><Mail size={18} className="text-[#D4AF37] shrink-0 mt-0.5" /> <a href={`mailto:${contact.email}`} className="inline-block py-1.5 hover:text-[#D4AF37]">{contact.email}</a></li>
             <li className="flex gap-3"><Facebook size={18} className="text-[#D4AF37] shrink-0 mt-0.5" /> <a href={contact.facebook} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 hover:text-[#D4AF37]">Spass Mit Deutsch Bénin</a></li>
           </ul>

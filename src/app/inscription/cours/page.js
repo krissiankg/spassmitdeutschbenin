@@ -22,7 +22,7 @@ export default async function CourseInscriptionPage({ searchParams }) {
       initialOffer={initialOffer}
       initialMode={initialMode}
       online={{ start: ONLINE.start, startShort: ONLINE.startShort, notice: ONLINE.notice }}
-      phones={CONTACT.phones}
+      phones={[CONTACT.secretariat]}
       open={status.open}
       closedMessage={status.message}
       phone={CONTACT.phones[0]}
