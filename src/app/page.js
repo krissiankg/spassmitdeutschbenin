@@ -352,7 +352,7 @@ export default function HomePage() {
           <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-white/30 text-[10px] mt-8 pt-8 border-t border-white/5 uppercase tracking-widest font-bold">
             <p>{t("public.footer.rights")}</p>
             <div className="flex items-center gap-4">
-               <span>SMD version 1 {t("public.footer.producedBy")} <a href="https://offre.guelichweb.online/" target="_blank" rel="noopener noreferrer" className="text-[#D4AF37] hover:underline">Guelichweb</a></span>
+               <span>Conçu par <a href="https://offre.guelichweb.online/" target="_blank" rel="noopener noreferrer" className="text-[#D4AF37] hover:underline">GuelichWeb</a></span>
             </div>
             <div className="flex gap-6">
               <Link href="/legal" className="hover:text-white cursor-pointer transition-colors">{t("public.footer.legal")}</Link>
