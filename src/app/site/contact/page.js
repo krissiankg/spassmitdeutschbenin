@@ -1,6 +1,7 @@
 import { Mail, Phone, MapPin, PenLine, MessageCircle } from "lucide-react";
 import Facebook from "@/components/site/FacebookIcon";
 import { CONTACT, LOCATIONS } from "@/lib/site-content";
+import { WHATSAPP_URL } from "@/lib/whatsapp";
 import { getInscriptionLinks, getSitePrefix } from "@/lib/site-prefix";
 import { PageHero, SectionTitle } from "@/components/site/ui";
 
@@ -10,7 +11,6 @@ const mapUrl = (q) => `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t
 
 export default function ContactPage() {
   const prefix = getSitePrefix();
-  const whatsapp = CONTACT.phones[0].replace(/\D/g, "");
   return (
     <>
       <PageHero prefix={prefix} crumb="Contact" title="Contactez-nous" text="Spass Mit Deutsch Bénin est présent dans plusieurs villes du Bénin. Appelez-nous, écrivez-nous ou passez nous voir." />
@@ -36,7 +36,7 @@ export default function ContactPage() {
           <p className="mt-2 text-white/75 text-sm">Inscrivez-vous à un cours en quelques minutes.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <a href={getInscriptionLinks().inscription} className="inline-flex items-center gap-2 bg-[#D4AF37] text-[#003366] font-extrabold px-5 py-3 rounded-xl hover:bg-[#e0bd45] transition">S&apos;inscrire</a>
-            <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border border-white/30 px-5 py-3 rounded-xl font-bold hover:bg-white/10 transition"><MessageCircle size={18} /> WhatsApp</a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border border-white/30 px-5 py-3 rounded-xl font-bold hover:bg-white/10 transition"><MessageCircle size={18} /> WhatsApp</a>
           </div>
         </div>
       </section>
