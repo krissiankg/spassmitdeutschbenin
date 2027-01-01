@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, PenLine, Heart, Lightbulb, BadgeCheck, MapPin, CheckCircle2, Quote, Clock } from "lucide-react";
-import { ADVANTAGES, EXAMS, IMG, LEVELS, ONLINE, isOnlineLaunchUpcoming, PROGRAMS, RHYTHM, SERVICES, TESTIMONIALS, formatFcfa } from "@/lib/site-content";
+import { ADVANTAGES, EXAMS, IMG, LEVELS, ONLINE, isNewYearSeason, isOnlineLaunchUpcoming, PROGRAMS, RHYTHM, SERVICES, TESTIMONIALS, formatFcfa } from "@/lib/site-content";
 import { getInscriptionLinks, getSitePrefix } from "@/lib/site-prefix";
 import { getCourseFormStatus, getCourseOffers, getOsdStatus, priceFor } from "@/lib/course-offers";
 import { getPosts } from "@/lib/blog";
@@ -8,6 +8,7 @@ import { CtaBand, Eyebrow, SectionTitle } from "@/components/site/ui";
 import PostCard from "@/components/site/PostCard";
 import ProgramTiles from "@/components/site/ProgramTiles";
 import OnlineCourses from "@/components/site/OnlineCourses";
+import NewYearBand from "@/components/site/NewYearBand";
 import Announcements, { AnnouncementsCompact } from "@/components/site/Announcements";
 
 const ICONS = { Heart, Lightbulb, BadgeCheck, MapPin };
@@ -24,6 +25,8 @@ export default async function SiteHome() {
 
   return (
     <>
+      {isNewYearSeason() && <NewYearBand />}
+
       {/* Hero */}
       <section className="relative overflow-hidden bg-[#003366] text-white">
         <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:22px_22px]" />

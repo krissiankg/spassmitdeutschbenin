@@ -1,9 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { WHATSAPP_URL } from "@/lib/whatsapp";
 
-const NUMBER = "22991937674";
-const MESSAGE = "Bonjour Spass mit Deutsch, je voudrais plus de renseignements.";
 const HIDDEN = ["/admin", "/lms", "/maintenance"];
 // Ces formulaires ont une barre fixe en bas : le bouton passe au-dessus.
 const WITH_BOTTOM_BAR = ["/inscription/cours", "/inscription/osd"];
@@ -16,7 +15,7 @@ export function WhatsAppButton() {
   if (under(pathname, HIDDEN)) return null;
   return (
     <a
-      href={`https://wa.me/${NUMBER}?text=${encodeURIComponent(MESSAGE)}`}
+      href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Demander des renseignements sur WhatsApp"
