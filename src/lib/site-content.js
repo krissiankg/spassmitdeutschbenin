@@ -176,3 +176,6 @@ export function isOnlineLaunchUpcoming(now = new Date()) {
   nextDay.setUTCDate(nextDay.getUTCDate() + 1);
   return now < nextDay;
 }
+
+/** Vœux du Nouvel An sur l'accueil : affichés jusqu'au 15 janvier 2027 inclus, puis retirés seuls. */
+export const isNewYearSeason = (now = new Date()) => now < new Date("2027-01-16T00:00:00+01:00");

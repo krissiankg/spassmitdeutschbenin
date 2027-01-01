@@ -93,3 +93,57 @@
 @media (prefers-reduced-motion: reduce) {
   [class*="animate-[site-"] { animation: none !important; }
 }
+
+/* Bande du Nouvel An : panneau à volets */
+/* Le feu d'artifice s'atténue vers le bas et derrière le texte, qui reste lisible. */
+.ny-sky {
+  -webkit-mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35) 48%);
+  mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35) 48%);
+}
+.ny-message p { text-shadow: 0 0 3px #00142e, 0 0 10px #00142e, 0 0 18px #00142e; }
+.ny-board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(2px, 0.5vw, 6px);
+  row-gap: clamp(6px, 0.9vw, 12px);
+  container-type: inline-size;
+}
+.ny-flap {
+  position: relative;
+  aspect-ratio: 5 / 8;
+  perspective: 300px;
+  font-weight: 800;
+  font-size: 7.6cqw;
+  line-height: 1;
+  color: #fff;
+}
+.ny-flap:nth-child(n + 21) { color: #F3D26B; } /* l'année, en or */
+.ny-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(50% - 0.5px);
+  overflow: hidden;
+  background: #0b2c57;
+  backface-visibility: hidden;
+}
+.ny-top { top: 0; border-radius: 4px 4px 0 0; transform-origin: bottom; }
+.ny-bottom { bottom: 0; border-radius: 0 0 4px 4px; transform-origin: top; background: #0e3566; }
+.ny-half > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ny-top > span { top: 0; }
+.ny-bottom > span { bottom: 0; }
+.ny-fall { animation: ny-fall 60ms ease-in forwards; }
+.ny-land { transform: rotateX(90deg); animation: ny-land 90ms 60ms ease-out forwards; }
+@keyframes ny-fall { to { transform: rotateX(-90deg); } }
+@keyframes ny-land { to { transform: rotateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .ny-fall, .ny-land { animation-duration: 1ms; animation-delay: 0ms; }
+}
